@@ -1287,6 +1287,33 @@
   .fd-pn{color:var(--accent-light); font-family:'Oxanium',sans-serif;}
   .fd-ekcal{text-align:right;} .fd-ekcal b{font-family:'Oxanium',sans-serif; font-size:calc(17.9px * var(--font-scale)); display:block;} .fd-ekcal small{color:var(--muted); font-size:13px;}
   .fd-week{width:100%; height:auto;}
+  .sp-who{font-size:calc(12.6px * var(--font-scale)); color:var(--muted); margin:0 0 8px; line-height:1.4;}
+  .sp-row{padding:11px 12px; border:1px solid var(--line); border-radius:12px; background:rgba(0,0,0,calc(var(--gs) * 0.9)); margin-bottom:8px;}
+  .sp-top{display:flex; justify-content:space-between; align-items:flex-start; gap:8px;}
+  .sp-name{background:none; border:0; color:var(--text); text-align:left; padding:0; font-family:inherit; cursor:pointer; flex:1; min-width:0;}
+  .sp-name b{font-size:calc(14.6px * var(--font-scale));}
+  .sp-name small{display:block; color:var(--muted); font-size:calc(12.6px * var(--font-scale)); margin-top:2px;}
+  .sp-val{text-align:right; white-space:nowrap;}
+  .sp-val b{font-family:'Oxanium',sans-serif; font-size:calc(17.9px * var(--font-scale)); display:block;}
+  .sp-val small{color:var(--muted); font-size:12.5px;}
+  .sp-bar{position:relative; height:12px; border-radius:6px; background:rgba(255,255,255,0.09); margin:9px 0 9px; overflow:hidden;}
+  .sp-bar i{position:absolute; display:block;}
+  .sp-zone{top:0; bottom:0; background:rgba(52,211,153,0.26); border-left:1.5px solid rgba(52,211,153,0.85); border-right:1.5px solid rgba(52,211,153,0.85);}
+  .sp-fill{left:0; top:3px; height:6px; border-radius:3px;}
+  .sp-lim{top:0; bottom:0; width:2px; background:#ef4444;}
+  .sp-btm{display:flex; align-items:center; gap:6px;}
+  .sp-m{width:34px; height:34px; border-radius:50%; border:1px solid var(--line); background:transparent; color:var(--text); font-size:19px; line-height:1; cursor:pointer;}
+  .sp-p{height:34px; padding:0 13px; border-radius:17px; border:1px solid var(--accent); background:rgba(var(--accent-rgb),0.14); color:var(--accent-light); font-family:inherit; font-weight:700; font-size:calc(13.4px * var(--font-scale)); cursor:pointer;}
+  .sp-p:active,.sp-m:active{transform:scale(.94);}
+  .sp-meta{flex:1; text-align:right; min-width:0;}
+  .sp-st{font-size:calc(12.6px * var(--font-scale)); display:block;}
+  .sp-dots{font-size:11px; letter-spacing:2px; color:var(--muted);} .sp-dots .d1{color:var(--accent-light);}
+  .sp-add{width:100%; padding:12px; border-radius:12px; border:1.5px dashed var(--accent); background:rgba(var(--accent-rgb),0.08); color:var(--accent); font-family:inherit; font-weight:700; cursor:pointer; margin-top:2px;}
+  .sp-pick{display:grid; grid-template-columns:1fr 1fr; gap:7px; margin:8px 0 12px;}
+  .sp-chip{display:flex; flex-direction:column; align-items:flex-start; gap:2px; padding:10px; border-radius:12px; border:1px solid var(--line); background:transparent; color:var(--text); font-family:inherit; text-align:left; cursor:pointer;}
+  .sp-chip b{font-size:calc(13.4px * var(--font-scale));} .sp-chip small{font-size:calc(11.8px * var(--font-scale));}
+  .sp-chip.on{border-color:var(--accent); background:rgba(var(--accent-rgb),0.16);}
+  .sp-rng{font-family:'Oxanium',sans-serif; font-size:calc(16px * var(--font-scale)); margin:2px 0 8px; color:var(--accent-light);}
   .fd-lib{display:flex; align-items:center; gap:6px; margin-bottom:7px;}
   .fd-lib > button:first-child{flex:1; text-align:left; padding:10px 12px; border-radius:12px; border:1px solid var(--line); background:rgba(0,0,0,calc(var(--gs) * 0.9)); color:var(--text); cursor:pointer; font-family:inherit; box-shadow:inset 0 1px 0 rgba(255,255,255,var(--gedge)), inset 0 -1px 0 rgba(255,255,255,calc(var(--gedge) * 0.35));}
   .fs-stat{display:flex; flex-wrap:wrap; gap:6px; margin:0 0 8px;} .fs-stat .fs-err{flex-basis:100%; margin:0; font-size:calc(12.6px * var(--font-scale));}
@@ -3152,7 +3179,7 @@
     <div class="home-bottom-controls">
     <button id="exitAppBtn" class="home-bottom-btn home-bottom-btn-exit" style="display:none;">🚪 Exit</button>
   </div>
-  <div style="text-align:center; font-family:'Space Mono',monospace; font-size:13px; color:var(--muted); opacity:0.7; padding:0 0 18px;">build V31m · 2026-12-18</div>
+  <div style="text-align:center; font-family:'Space Mono',monospace; font-size:13px; color:var(--muted); opacity:0.7; padding:0 0 18px;">build V31n · 2026-12-18</div>
 </div>
 
 <nav class="bottom-nav" id="bottomNav">
@@ -15901,6 +15928,156 @@ function foodWeekChart(endKey, tg, selKey){
   return `<svg viewBox="0 0 ${W} ${H}" class="fd-week">${g}</svg>`;
 }
 
+// --- suplementy: doporučené dávky podle váhy, výšky, pohlaví a věku (zdroje ISSN, EFSA) ---
+function suppFmt(v){ v = Math.round(v*10)/10; return (v%1 ? v.toFixed(1) : String(v)).replace('.',','); }
+function suppProf(){
+  const p = profState();
+  const sex = p.sex==='female' ? 'female' : p.sex==='male' ? 'male' : '';
+  const wRaw = (p.weight>25 && p.weight<350) ? p.weight : 0;
+  const h = (p.height>=120 && p.height<=230) ? p.height : 0;
+  const age = (p.age>=10 && p.age<=100) ? p.age : 0;
+  let w = wRaw || (sex==='female' ? 65 : 75), adj = false;
+  if(wRaw && h){
+    const hm = h/100, w25 = 25*hm*hm;
+    if(wRaw/(hm*hm) > 30){ w = w25 + 0.25*(wRaw - w25); adj = true; }
+  }
+  return {w:w, wRaw:wRaw, h:h, sex:sex, age:age, adj:adj, est:!wRaw};
+}
+const SUPP_EV = {strong:['silný důkaz','#34d399'], good:['dobrý důkaz','#a3e635'], mixed:['smíšené studie','#fbbf24'], weak:['slabý důkaz','#f97316'], basic:['základní živina','#60a5fa']};
+const SUPP_LIST = [
+  {id:'creatine', ico:'💪', name:'Kreatin', u:'g', ev:'strong', src:'ISSN 2017 (kreatin)', calc:(P)=>{
+    const t = Math.min(10, Math.max(3, Math.round(0.05*P.w*2)/2));
+    return {lo:3, hi:Math.max(5, Math.ceil(t)), dose:Math.max(1, Math.round(t)), sc:10,
+      tip:'Udržovací dávka je 3–5 g denně (ISSN), pro tvou váhu vychází cca '+suppFmt(t)+' g. Volitelně nasycení: 0,3 g/kg/den (u tebe cca '+Math.round(0.3*P.w)+' g, rozděleně do více dávek) alespoň 3 dny, potom zase 3–5 g. Bere se každý den.'};
+  }},
+  {id:'caffeine', ico:'☕', name:'Kofein', u:'mg', ev:'strong', src:'EFSA 2015 (kofein)', calc:(P)=>{
+    const r5 = v=>Math.round(v/5)*5;
+    const minor = P.age && P.age<18;
+    const single = minor ? r5(3*P.w) : r5(Math.min(200, 3*P.w));
+    const daily = minor ? r5(3*P.w) : r5(Math.min(400, 5.7*P.w));
+    return {lo:0, hi:single, lim:daily, dose:50, overTxt:'víc rozlož do dne',
+      rng:minor ? 'do '+daily+' mg/den (3 mg/kg)' : 'do '+single+' mg jednorázově · max '+daily+' mg/den',
+      tip:(minor ? 'Do 18 let doporučuje EFSA nejvýš 3 mg/kg za den, tedy '+daily+' mg, ze všech zdrojů. ' : 'Jednorázově do '+single+' mg (3 mg/kg, strop 200 mg), za den celkem do '+daily+' mg (5,7 mg/kg, strop 400 mg) ze všech zdrojů: káva, čaj, cola, energy drinky, předtréninky. ')
+        + 'Už 100 mg může někomu zkrátit a zhoršit spánek, hlavně večer.'
+        + (P.sex==='female' ? ' V těhotenství a při kojení je limit 200 mg za den.' : '')};
+  }},
+  {id:'protein', ico:'🥛', name:'Bílkovinný prášek', u:'g', ev:'strong', src:'ISSN 2017 (bílkoviny a cvičení)', calc:(P, key)=>{
+    const sv = Math.round(Math.min(40, Math.max(20, 0.25*P.w)));
+    const fromFood = Math.round(foodDayTotals(key).p);
+    return {lo:sv, hi:sv*2, dose:sv, rng:'1 porce ≈ '+sv+' g',
+      tip:'Jedna porce 0,25 g/kg, u tebe cca '+sv+' g (ISSN: 0,25 g/kg nebo 20–40 g). Celkem za den se pro sílu a svaly doporučuje 1,4–2,0 g/kg, tedy '+Math.round(1.4*P.w)+'–'+Math.round(2*P.w)+' g bílkovin ze všech zdrojů. Dnes z jídla v deníku: '+fromFood+' g.'};
+  }},
+  {id:'bcaa', ico:'🧬', name:'BCAA', u:'g', ev:'mixed', src:'ISSN 2007 a přehledy studií', calc:(P)=>{
+    const hi = Math.min(20, Math.max(10, Math.round(0.15*P.w)));
+    return {lo:5, hi:hi, dose:5, sc:Math.max(20, hi*1.4),
+      tip:'V praxi se používá 5–20 g denně. Horní hranice '+hi+' g je orientační přepočet z tvé váhy, ne oficiální doporučení. Studie jsou smíšené: při dostatku bílkovin (1,4–2,0 g/kg/den) přidávají BCAA jen málo.'};
+  }},
+  {id:'betaalanine', ico:'⚡', name:'Beta-alanin', u:'g', ev:'good', src:'ISSN 2015 (beta-alanin)', calc:()=>({
+    lo:4, hi:6, dose:1.6, sc:8,
+    tip:'4–6 g denně alespoň 4 týdny (ISSN). Rozděl na dávky po cca 1,6 g, omezíš mravenčení kůže. Pomáhá hlavně u zátěže trvající 1–4 minuty.'})},
+  {id:'tribulus', ico:'🌿', name:'Tribulus', u:'mg', ev:'weak', src:'systematické přehledy 2014, 2022, 2025', calc:(P)=>({
+    lo:400, hi:750, dose:250, sc:1000,
+    tip:'Ve studiích 400–750 mg extraktu denně po dobu 1–3 měsíců. Zvýšení testosteronu se v přehledech studií neprokázalo, u poruch erekce je důkaz slabý. Dávka se neřídí váhou.'
+      + (P.sex==='female' ? ' U žen jsou jen malé studie na sexuální dysfunkci (250 mg třikrát denně).' : '')})},
+  {id:'omega3', ico:'🐟', name:'Omega-3 (EPA+DHA)', u:'mg', ev:'good', src:'EFSA 2012 (omega-3)', calc:()=>({
+    lo:250, hi:2000, lim:5000, dose:500,
+    tip:'EPA+DHA: 250 mg denně je přiměřený příjem (EFSA), 2–4 g se používá na krevní tlak a triglyceridy. Doplňky do 5 g denně EFSA u dospělých za bezpečné považuje. Počítá se součet EPA a DHA, ne celý obsah oleje v kapsli.'})},
+  {id:'vitd', ico:'☀️', name:'Vitamin D', u:'µg', ev:'basic', src:'EFSA 2016 a 2023 (vitamin D)', calc:()=>({
+    lo:15, hi:25, lim:100, dose:5, sc:110,
+    tip:'Přiměřený příjem podle EFSA je 15 µg denně (počítá se s minimem slunce), horní hranice ze všech zdrojů 100 µg denně. 1 µg = 40 IU. Pásmo 15–25 µg je orientační.'})},
+  {id:'magnesium', ico:'🪨', name:'Hořčík', u:'mg', ev:'basic', src:'EFSA 2015 a SCF 2001 (hořčík)', calc:(P)=>{
+    const ai = P.sex==='male' ? 350 : P.sex==='female' ? 300 : 325;
+    return {lo:0, hi:250, lim:250, dose:100, rng:'do 250 mg/den z doplňků',
+      tip:'Horní hranice z doplňků je 250 mg denně (rozpustné soli hořčíku). Celkový přiměřený příjem včetně jídla je '+ai+' mg denně'+(P.sex ? ' ('+(P.sex==='male'?'muži':'ženy')+')' : '')+', větší část obvykle pokryje strava.'};
+  }},
+  {id:'zinc', ico:'🔩', name:'Zinek', u:'mg', ev:'basic', src:'EFSA 2014 (zinek) a SCF 2002', calc:(P)=>{
+    const lo = P.sex==='female' ? 7.5 : 9.4, hi = P.sex==='female' ? 12.7 : 16.3;
+    return {lo:0, hi:hi, lim:25, dose:5, rng:'do '+suppFmt(hi)+' mg/den, max 25',
+      tip:'Doporučený celkový příjem je '+suppFmt(lo)+'–'+suppFmt(hi)+' mg denně'+(P.sex ? ' ('+(P.sex==='male'?'muži':'ženy')+')' : '')+' podle množství fytátů v jídle (EFSA). Horní hranice ze všech zdrojů je 25 mg denně. Jídlo obvykle pokryje podstatnou část, doplněk ber jen na zbytek.'};
+  }}
+];
+function suppById(id){ return SUPP_LIST.find(s=>s.id===id); }
+function suppSel(){ if(!Array.isArray(state.suppSel)) state.suppSel = []; return state.suppSel; }
+function suppGet(key, id){ const d = state.suppLog && state.suppLog[key]; return (d && d[id]) || 0; }
+function suppAdd(key, id, delta){
+  if(!state.suppLog) state.suppLog = {};
+  const day = state.suppLog[key] || (state.suppLog[key] = {});
+  const v = Math.round(((day[id]||0) + delta)*10)/10;
+  if(v <= 0) delete day[id]; else day[id] = v;
+  if(!Object.keys(day).length) delete state.suppLog[key];
+  saveState();
+}
+function suppStatus(c, v){
+  if(!v) return {t:'dnes nic', col:'var(--muted)'};
+  if(c.lim && v > c.lim) return {t:'nad bezpečným limitem ⚠️', col:'#ef4444'};
+  if(v > c.hi) return {t:c.overTxt || 'nad pásmem', col:'#fbbf24'};
+  if(v < c.lo) return {t:'pod pásmem', col:'#60a5fa'};
+  return {t:'v pásmu ✓', col:'#34d399'};
+}
+function suppRngText(s, c){ return c.rng || (suppFmt(c.lo)+'–'+suppFmt(c.hi)+' '+s.u+'/den'); }
+function suppSectionHTML(key){
+  const P = suppProf(), sel = suppSel().map(suppById).filter(Boolean);
+  const who = [P.est ? 'výchozí váha '+P.w+' kg (doplň ji v Profilu)' : suppFmt(P.wRaw)+' kg', P.h ? P.h+' cm' : '', P.sex==='male' ? 'muž' : P.sex==='female' ? 'žena' : '', P.age ? P.age+' let' : ''].filter(Boolean).join(' · ');
+  let h = '<p class="sp-who">Dávky počítané pro: <b>'+who+'</b>'+(P.adj ? '<br>BMI je nad 30, dávky na kg počítám z upravené váhy '+suppFmt(P.w)+' kg.' : '')+'</p>';
+  if(!sel.length){
+    h += '<p class="nb-none">Zatím nemáš vybrané žádné látky. Vyber ty, které bereš, a uvidíš doporučené dávkování.</p>';
+  }
+  sel.forEach(s=>{
+    const c = s.calc(P, key), v = suppGet(key, s.id), st = suppStatus(c, v);
+    const scale = Math.max(c.sc || 0, (c.lim || c.hi) * 1.3);
+    const pc = x => Math.max(0, Math.min(100, x/scale*100));
+    let dots = '';
+    for(let i=6;i>=0;i--) dots += '<span class="'+(suppGet(foodShift(key,-i), s.id) ? 'd1' : '')+'">'+(suppGet(foodShift(key,-i), s.id) ? '●' : '○')+'</span>';
+    h += '<div class="sp-row" data-sp="'+s.id+'">'
+      + '<div class="sp-top"><button type="button" class="sp-name" data-spinfo="'+s.id+'"><b>'+s.ico+' '+s.name+'</b><small>'+suppRngText(s, c)+' · klepni pro detail</small></button>'
+      + '<div class="sp-val"><b>'+suppFmt(v)+'</b><small>'+s.u+' dnes</small></div></div>'
+      + '<div class="sp-bar"><i class="sp-zone" style="left:'+pc(c.lo)+'%; width:'+Math.max(1.5, pc(c.hi)-pc(c.lo))+'%"></i>'
+      + (v ? '<i class="sp-fill" style="width:'+Math.max(1.5, pc(v))+'%; background:'+st.col+'"></i>' : '')
+      + (c.lim ? '<i class="sp-lim" style="left:calc('+pc(c.lim)+'% - 1px)"></i>' : '') + '</div>'
+      + '<div class="sp-btm"><button type="button" class="sp-m" data-spm="'+s.id+'" aria-label="Ubrat dávku">−</button>'
+      + '<button type="button" class="sp-p" data-spp="'+s.id+'">＋ '+suppFmt(c.dose)+' '+s.u+'</button>'
+      + '<div class="sp-meta"><span class="sp-st" style="color:'+st.col+'">'+st.t+'</span><span class="sp-dots" title="posledních 7 dní">'+dots+'</span></div></div></div>';
+  });
+  h += '<button type="button" class="sp-add" id="suppPick">'+(sel.length ? '✏️ Upravit seznam látek' : '＋ Vybrat látky, které beru')+'</button>';
+  h += '<p class="nb-note">Orientační doporučení podle ISSN a EFSA, nenahrazují radu lékaře. Při těhotenství, kojení, nemoci, užívání léků a do 18 let se poraď s lékařem. Zelené pásmo je doporučená dávka, červená čárka je horní bezpečná hranice.</p>';
+  return h;
+}
+function suppRender(){
+  const box = document.getElementById('suppBox'); if(!box) return;
+  const key = foodDate || todayKey();
+  box.innerHTML = suppSectionHTML(key);
+  box.querySelectorAll('[data-spp],[data-spm]').forEach(b=>b.addEventListener('click', ()=>{
+    const id = b.dataset.spp || b.dataset.spm, s = suppById(id); if(!s) return;
+    const c = s.calc(suppProf(), key);
+    suppAdd(key, id, b.dataset.spp ? c.dose : -c.dose);
+    suppRender();
+  }));
+  box.querySelectorAll('[data-spinfo]').forEach(b=>b.addEventListener('click', ()=>suppInfo(b.dataset.spinfo, key)));
+  const pk = document.getElementById('suppPick'); if(pk) pk.addEventListener('click', suppPick);
+}
+function suppInfo(id, key){
+  const s = suppById(id); if(!s) return;
+  const P = suppProf(), c = s.calc(P, key), ev = SUPP_EV[s.ev];
+  foodPanel('<h4>'+s.ico+' '+s.name+'</h4>'
+    + '<p class="sp-rng">'+suppRngText(s, c)+'</p>'
+    + '<p class="nb-note">'+c.tip+'</p>'
+    + '<p class="nb-note">Síla důkazů: <b style="color:'+ev[1]+'">'+ev[0]+'</b><br>Zdroj: '+s.src+'</p>'
+    + '<div class="rs-btns"><button type="button" id="spX" class="on">Zavřít</button></div>');
+  document.getElementById('spX').addEventListener('click', closeFoodPanel);
+}
+function suppPick(){
+  const sel = suppSel();
+  foodPanel('<h4>💊 Co užíváš?</h4><p class="nb-note" style="margin:0 0 6px;">Klepni na látky, které bereš. Zobrazí se ti u každé doporučená dávka podle tvé váhy, výšky a pohlaví.</p>'
+    + '<div class="sp-pick">' + SUPP_LIST.map(s=>'<button type="button" class="sp-chip'+(sel.includes(s.id)?' on':'')+'" data-id="'+s.id+'"><span>'+s.ico+'</span><b>'+s.name+'</b><small style="color:'+SUPP_EV[s.ev][1]+'">'+SUPP_EV[s.ev][0]+'</small></button>').join('') + '</div>'
+    + '<div class="rs-btns"><button type="button" id="spOk" class="on">✔ Hotovo</button></div>');
+  document.querySelectorAll('#foodAddOverlay .sp-chip').forEach(b=>b.addEventListener('click', ()=>{
+    const list = suppSel(), id = b.dataset.id, i = list.indexOf(id);
+    if(i>=0) list.splice(i,1); else list.push(id);
+    b.classList.toggle('on', i<0); saveState();
+  }));
+  document.getElementById('spOk').addEventListener('click', ()=>{ closeFoodPanel(); suppRender(); });
+}
+
 // --- deník ---
 let foodDate = null;
 function foodDateLabel(key){
@@ -15945,6 +16122,7 @@ function renderFoodDiary(){
     </div>
     <h4 class="fd-h">Zapsáno ${isToday?'dnes':''}</h4>${list}
     <h4 class="fd-h">Posledních 7 dní (kcal)</h4><p class="nb-note" style="margin:0 0 4px;">Klepni na sloupec a zobrazí se zapsané jídlo toho dne.</p>${foodWeekChart(weekEnd, tg, foodDate)}
+    <h4 class="fd-h">💊 Suplementy</h4><div id="suppBox"></div>
     <p class="nb-note">Hodnoty z fotky tabulky a čárového kódu jsou jen tak přesné, jak je na obalu. Kalorie z receptů jsou odhad. Cíle jsou orientační, nenahrazují radu výživového poradce.</p>
 `;
   el.querySelectorAll('.fd-wk').forEach(g=>g.addEventListener('click', ()=>{ foodDate = g.dataset.wk; renderFoodDiary(); const ov = el.closest('.page-overlay'); if(ov) ov.scrollTo({top:0, behavior:'smooth'}); }));
@@ -15977,6 +16155,7 @@ function renderFoodDiary(){
   });
   document.getElementById('fdSearch').addEventListener('click', ()=>openFoodSearch(''));
   document.getElementById('fdPhoto').addEventListener('click', openFoodPhotoMenu);
+  suppRender();
 }
 
 // --- sdílený panel (modal nad vším) ---
@@ -17834,7 +18013,7 @@ function bkRestoreState(o, label){
 }
 document.getElementById('aiSetBtn').addEventListener('click', openAiSetup);
 // reset profilu: vynuluje pokrok, nastavení a plán nechá; stav před resetem se uloží stranou
-const RESET_KEEP = ['noSides','noDiffAsk','onboardingDone','onboardingVer','theme','glass','fontScale','sfxMuted','musicMuted','sessAuto','reminder','notifAsked','premium','customCut','customAccent','customBgPhoto','exLang','exAlias','homeProfile','myRecipes','myFoods','favorites','favoriteExercises','shopping','foodGoal','schedule','dmTargets','dmTargetsManual','pendingNick','cloudBkAt','fdTgOpen'];
+const RESET_KEEP = ['noSides','noDiffAsk','onboardingDone','onboardingVer','theme','glass','fontScale','sfxMuted','musicMuted','sessAuto','reminder','notifAsked','premium','customCut','customAccent','customBgPhoto','exLang','exAlias','homeProfile','myRecipes','myFoods','favorites','favoriteExercises','shopping','foodGoal','schedule','dmTargets','dmTargetsManual','pendingNick','cloudBkAt','fdTgOpen','suppSel'];
 function resetProfileNow(){
   const old = state;
   const fresh = {xp:0, favorites:[], shopping:[], missionsDate:'', missions:[], cooked:[]};
