@@ -3057,16 +3057,16 @@
         <div class="pb-period">/ rok</div>
         <div class="pb-sub">jen 67 Kč měsíčně</div>
       </div>
-      <div class="plan-box" data-plan="lifetime" data-label="1 700 Kč jednorázově">
-        <div class="pb-tag pb-tag-alt">Navždy</div>
-        <div class="pb-old" style="visibility:hidden">0 Kč</div>
+      <div class="plan-box" data-plan="years4" data-label="1 700 Kč / 4 roky">
+        <div class="pb-tag pb-tag-alt">Ušetříš 47 %</div>
+        <div class="pb-old">3 200 Kč</div>
         <div class="pb-price">1 700 Kč</div>
-        <div class="pb-period">jednorázově</div>
-        <div class="pb-sub">zaplatíš jednou, bez obnovy</div>
+        <div class="pb-period">/ 4 roky</div>
+        <div class="pb-sub">jen 425 Kč ročně, platba jednou</div>
       </div>
     </div>
     <button class="paywall-cta" id="paywallSubscribe">🔓 Pokračovat – 800 Kč / rok</button>
-    <div class="paywall-note">Měsíční a roční předplatné se obnovuje automaticky a jde zrušit v App Store / Google Play. Doživotní přístup se platí jednou. Platba se aktivuje po zapojení RevenueCat – zatím appka jen ukazuje, jak to bude vypadat.</div>
+    <div class="paywall-note">Měsíční a roční předplatné se obnovuje automaticky a jde zrušit v App Store / Google Play. Plán na 4 roky se platí jednou a bez automatické obnovy. Platba se aktivuje po zapojení RevenueCat – zatím appka jen ukazuje, jak to bude vypadat.</div>
     <div class="promo-row">
       <input id="promoInput" placeholder="Mám promo kód">
       <button id="promoBtn">Uplatnit</button>
@@ -3143,7 +3143,7 @@
     <div class="home-bottom-controls">
     <button id="exitAppBtn" class="home-bottom-btn home-bottom-btn-exit" style="display:none;">🚪 Exit</button>
   </div>
-  <div style="text-align:center; font-family:'Space Mono',monospace; font-size:13px; color:var(--muted); opacity:0.7; padding:0 0 18px;">build V31i · 2026-12-18</div>
+  <div style="text-align:center; font-family:'Space Mono',monospace; font-size:13px; color:var(--muted); opacity:0.7; padding:0 0 18px;">build V31j · 2026-12-18</div>
 </div>
 
 <nav class="bottom-nav" id="bottomNav">
@@ -10133,7 +10133,7 @@ function openPaywall(reason){
     'progres váhy': 'Sledování progresu tělesné váhy a odzvednuté váhy je součástí VIP.',
     'achievementy': 'Všechny achievementy a ty tajné odemkneš ve VIP. Zdarma je prvních 10 nejlehčích.',
   };
-  document.getElementById('paywallReason').textContent = reasons[reason] || 'Odemkni si všechny recepty a funkce appky.';
+  document.getElementById('paywallReason').textContent = isPremium() ? '💎 Premium máš aktivní – díky za podporu! Tady je přehled plánů.' : (reasons[reason] || 'Odemkni si všechny recepty a funkce appky.');
   document.getElementById('paywallOverlay').classList.add('open');
 }
 document.getElementById('paywallClose').addEventListener('click', ()=>{
@@ -10156,7 +10156,7 @@ document.getElementById('paywallSubscribe').addEventListener('click', ()=>{
   // skutečný nákup (Purchases.purchasePackage) a state.premium se nastaví
   // podle ověřené účtenky z App Store / Google Play.
   const pl = (document.querySelector('.plan-box.best')||{dataset:{}}).dataset.plan || 'year';   // month | year | lifetime → RevenueCat balíček
-  showToast('🍎 Platba ('+({month:'měsíční',year:'roční',lifetime:'doživotní'}[pl])+') se aktivuje po zapojení RevenueCat (App Store / Google Play)');
+  showToast('🍎 Platba ('+({month:'měsíční',year:'roční',years4:'čtyřletý'}[pl])+') se aktivuje po zapojení RevenueCat (App Store / Google Play)');
 });
 document.getElementById('promoBtn').addEventListener('click', ()=>{
   const code = document.getElementById('promoInput').value.trim().toUpperCase();
@@ -11656,7 +11656,6 @@ function renderVipBtn(){
   else { b.classList.remove('on'); b.innerHTML = '👑 VIP'; }
 }
 document.getElementById('homeVipBtn').addEventListener('click', ()=>{
-  if(isPremium()){ showToast('👑 VIP máš aktivní – díky za podporu!'); return; }
   openPaywall('');
 });
 function renderHome(){
