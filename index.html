@@ -1962,6 +1962,14 @@
   .wo-top-tabs button{flex:1; border:1.5px solid var(--line); background:rgba(0,0,0,0.3); color:var(--muted); border-radius:999px; padding:10px 8px; cursor:pointer; font-family:'Oxanium',sans-serif; font-weight:700; font-size:14.6px;}
   .wo-top-tabs button.on{border-color:var(--accent); color:var(--accent); background:rgba(var(--accent-rgb),calc(0.14 * var(--gt)));}
   .wo-pick-hint{font-size:13.3px; color:var(--muted); margin:0 0 8px;}
+  .rs-list{display:flex; flex-direction:column; gap:8px; max-height:52vh; overflow-y:auto; margin-bottom:12px;}
+  .rs-item{display:flex; align-items:center; gap:12px; width:100%; text-align:left; padding:10px 12px; min-height:52px; border-radius:12px; border:1px solid var(--line); background:rgba(0,0,0,calc(var(--gs) * 0.9)); color:var(--text); font-family:inherit; font-size:15px; cursor:pointer;}
+  .rs-item.on{border-color:var(--accent); background:rgba(var(--accent-rgb),.16);}
+  .rs-num{flex:0 0 34px; height:34px; border-radius:50%; border:2px solid var(--line); display:flex; align-items:center; justify-content:center; font-family:'Oxanium',sans-serif; font-weight:800; font-size:17px;}
+  .rs-item.on .rs-num{background:var(--accent); border-color:var(--accent); color:#14041f;}
+  .rs-txt{display:flex; flex-direction:column; min-width:0;} .rs-txt small{font-size:12.5px; color:var(--muted); font-weight:400;}
+  .rs-btns{display:flex; gap:10px;} .rs-btns button{flex:1; min-height:48px; border-radius:12px; border:1px solid var(--line); background:transparent; color:var(--text); font-family:inherit; font-size:15px; cursor:pointer;}
+  .rs-btns button.on{border-color:var(--accent); background:var(--accent); color:#14041f; font-weight:800;}
   .wo-ex, .sess-card.pending{-webkit-user-select:none; user-select:none; -webkit-touch-callout:none;}
   .wo-grip{display:inline-flex; align-items:center; justify-content:center; width:30px; height:26px; border:1px solid rgba(255,255,255,0.28); border-radius:6px; background:rgba(0,0,0,max(0.28, calc(var(--gs) * 0.9))); color:var(--text); font-size:18.2px; line-height:1; cursor:grab; touch-action:none; user-select:none; -webkit-user-select:none;}
   .wo-grip:active{cursor:grabbing;}
@@ -3144,7 +3152,7 @@
     <div class="home-bottom-controls">
     <button id="exitAppBtn" class="home-bottom-btn home-bottom-btn-exit" style="display:none;">🚪 Exit</button>
   </div>
-  <div style="text-align:center; font-family:'Space Mono',monospace; font-size:13px; color:var(--muted); opacity:0.7; padding:0 0 18px;">build V31l · 2026-12-18</div>
+  <div style="text-align:center; font-family:'Space Mono',monospace; font-size:13px; color:var(--muted); opacity:0.7; padding:0 0 18px;">build V31m · 2026-12-18</div>
 </div>
 
 <nav class="bottom-nav" id="bottomNav">
@@ -4279,7 +4287,6 @@ const HOME_NEW_EXERCISES = [
   ['Dead bug','core',1,'',''],
   ['Bird dog','core',1,'',''],
   ['Bicycle crunch','core',1,'',''],
-  ['Zvedání nohou vleže','core',1,'','b'],
   ['Horolezci (mountain climbers)','core',2,'','w'],
   ['Plank s dotyky ramen','core',2,'','w'],
   ['Hollow body hold','core',2,'','','time'],
@@ -4380,6 +4387,7 @@ const EX_EXTRA = [["Smith Machine Bench Press", "chest", 1, "", "Tlak na Smithov
     EXERCISES.push(o);
   });
 })();
+{ const _l = EXERCISES.find(e=>e.name==='Lying Leg Raise'); if(_l && !_l.flags) _l.flags = 'b'; }
 function exLang(){ return (typeof state==='object' && state && state.exLang==='en') ? 'en' : 'cz'; }
 function exAliasMap(){ if(!state.exAlias || typeof state.exAlias!=='object') state.exAlias = {}; return state.exAlias; }
 let _exRev = null;
@@ -7939,6 +7947,11 @@ function renderWorkoutStep3(){
   const goGym = document.getElementById('homeGoGym');
   if(goGym) goGym.addEventListener('click', ()=>{ woMode='split'; renderWorkoutStep1(); });
   const woAddB = document.getElementById('woAddEx');
+  if(woAddB && day.exercises.length >= 3 && !document.getElementById('woReorder')){
+    const rb = document.createElement('button'); rb.className = 'wo-add-ex'; rb.id = 'woReorder'; rb.textContent = '🔀 Seřadit cviky';
+    woAddB.parentNode.insertBefore(rb, woAddB);
+    rb.addEventListener('click', ()=>{ if(woEditMode) woApplyEdits(day); woReorderOpen(day); });
+  }
   if(woAddB) woAddB.addEventListener('click', ()=>{
     if(woEditMode) woApplyEdits(day);
     openExercisePicker(woActiveDay, null);
@@ -8763,6 +8776,7 @@ function renderSessList(el){
       <div class="sdh-sub">${session.exercises.length} cviků · ⏱ cca ${woFmtDur(est)} · ${LEVEL_LABELS[state.workoutPlan.level]}</div></div>
     ${comebackNote}
     <div class="sess-list" id="sessList">${cards}</div>
+    ${(canEdit && session.exercises.length - (sessLive() ? session.exIdx + 1 : 0) >= 2) ? '<button class="sess-add-btn" id="sessReorder">🔀 Seřadit cviky</button>' : ''}
     ${canEdit ? '<button class="sess-add-btn" id="sessAddList">＋ Přidat cvik</button>' : ''}
     ${(session.dirty && canEdit) ? '<button class="sess-add-btn sess-save-plan" id="sessSavePlan">💾 Uložit změny do plánu</button>' : ''}
     ${ph==='overview' ? `<button type="button" class="sess-auto-chip ${state.noSides?'':'on'}" id="sessSidesAll" style="margin:12px auto 0;">↔ Střídání pravá/levá strana: ${state.noSides?'vyp':'zap'}</button>` : ''}
@@ -8790,6 +8804,7 @@ function renderSessList(el){
   const beg = document.getElementById('sessBeginBtn');
   if(beg) beg.addEventListener('click', ()=>{ session.startTime = Date.now(); session.phase = 'active'; session.editIdx = null; renderSession(); });
   const addL = document.getElementById('sessAddList'); if(addL) addL.addEventListener('click', sessAddOpen);
+  const reordB = document.getElementById('sessReorder'); if(reordB) reordB.addEventListener('click', sessReorderOpen);
   const savePl = document.getElementById('sessSavePlan'); if(savePl) savePl.addEventListener('click', sessSaveToPlan);
   el.querySelectorAll('.sc-actions button').forEach(b=>b.addEventListener('click', ()=>{
     const i = parseInt(b.dataset.i), act = b.dataset.act;
@@ -8865,6 +8880,47 @@ function sessAskSaveThen(next){
       onSave:()=>{ sessSaveToPlan(true); next(); }, onDiscard:()=>{ next(); }
     });
   } else next();
+}
+// hromadné řazení klepáním: klepej na cviky v pořadí, jak je chceš dělat; ostatní půjdou za nimi v původním pořadí
+function openReorderSheet(items, onApply){
+  const picked = [];
+  foodPanel(`<h4>🔀 Seřadit cviky</h4>
+    <p class="nb-note" style="margin:0 0 10px;">Klepej na cviky v pořadí, v jakém je chceš dělat (1, 2, 3 …). Ty, na které neklepneš, půjdou za nimi ve stejném pořadí jako teď.</p>
+    <div class="rs-list">${items.map((it,i)=>`<button type="button" class="rs-item" data-i="${i}"><span class="rs-num"></span><span class="rs-txt"><b>${homeEsc(it.name)}</b><small>${homeEsc(it.sub||'')}</small></span></button>`).join('')}</div>
+    <div class="rs-btns"><button type="button" id="rsClear">Vymazat výběr</button><button type="button" id="rsOk" class="on">✔ Hotovo</button></div>`);
+  const btns = [...document.querySelectorAll('#foodAddOverlay .rs-item')];
+  const redraw = ()=>{
+    btns.forEach((b,i)=>{ const n = picked.indexOf(i)+1; b.classList.toggle('on', n>0); b.querySelector('.rs-num').textContent = n || ''; });
+    document.getElementById('rsOk').textContent = picked.length ? '✔ Hotovo (' + picked.length + ')' : '✔ Hotovo';
+  };
+  btns.forEach((b,i)=>b.addEventListener('click', ()=>{ const k = picked.indexOf(i); if(k>=0) picked.splice(k,1); else picked.push(i); redraw(); }));
+  document.getElementById('rsClear').addEventListener('click', ()=>{ picked.length = 0; redraw(); });
+  document.getElementById('rsOk').addEventListener('click', ()=>{
+    if(!picked.length){ closeFoodPanel(); return; }
+    const order = picked.concat(items.map((_,i)=>i).filter(i=>!picked.includes(i)));
+    closeFoodPanel(); onApply(order);
+  });
+}
+// řazení v aktivním tréninku / před startem: řadí se jen cviky, které ještě nejsou hotové
+function sessReorderOpen(){
+  const live = sessLive(); const minIdx = live ? session.exIdx + 1 : 0;
+  const slice = session.exercises.slice(minIdx);
+  if(slice.length < 2){ showToast('Není co řadit – zbývá jen jeden cvik'); return; }
+  openReorderSheet(slice.map(e=>({name: exDisp(e.name), sub: (e.muscle||'') })), order=>{
+    const before = session.exercises.slice();
+    session.exercises.splice(minIdx, slice.length, ...order.map(i=>slice[i]));
+    session.editIdx = null; session.dirty = true;
+    renderSession();
+    showUndo('🔀 Pořadí cviků změněno', ()=>{ session.exercises = before; session.editIdx = null; renderSession(); });
+  });
+}
+function woReorderOpen(day){
+  const before = day.exercises.slice();
+  openReorderSheet(before.map(e=>({name: exDisp(e.name), sub: (e.muscle||'') })), order=>{
+    day.exercises = order.map(i=>before[i]);
+    saveState(); renderWorkoutStep3();
+    showUndo('🔀 Pořadí cviků změněno', ()=>{ day.exercises = before; saveState(); renderWorkoutStep3(); });
+  });
 }
 // přetahování cviků: podrž kartu cca čtvrt vteřiny a přetáhni kamkoli (krátké tapnutí a rolování fungují jako dřív)
 function dragOnHold(card, start){
@@ -10234,6 +10290,8 @@ function renderPremiumChip(){
 renderPremiumChip();
 { const pc = document.getElementById('pPremiumChip'); if(pc){ pc.style.cursor='pointer'; pc.addEventListener('click', ()=>openPaywall('')); } }
 loadMyRecipes();
+// sloučený duplicitní cvik: starý domácí název → jediný cvik Lying Leg Raise
+(function migrateDupExercise(){ try{ let ch = false; const pl = state.workoutPlan; if(pl && pl.days) pl.days.forEach(d=>(d.exercises||[]).forEach(e=>{ if(e.name==='Zvedání nohou vleže'){ e.name = 'Lying Leg Raise'; ch = true; } })); if(ch) saveState(); }catch(e){} })();
 
 // ===== KOMUNITA (Supabase) =====
 function communityEnabled(){ return COMMUNITY.url && COMMUNITY.key; }
