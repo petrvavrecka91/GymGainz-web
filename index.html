@@ -1699,7 +1699,11 @@
     font-size:calc(15.1px * var(--font-scale)); border-bottom:1px solid rgba(255,255,255,0.05);
   }
   .paywall-perks li .pi{font-size:18.2px;}
-  .paywall-plans{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:16px;}
+  .paywall-plans{display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; margin-bottom:16px;}
+  .paywall-plans .plan-box{padding:16px 4px 12px;}
+  .paywall-plans .pb-price{font-size:17.5px; white-space:nowrap;}
+  .paywall-plans .pb-tag{font-size:11.5px; white-space:nowrap; padding:2px 7px;}
+  .paywall-plans .pb-sub{font-size:12px; color:var(--muted); margin-top:4px; line-height:1.25; min-height:30px;}
   .plan-box{
     border:1px solid var(--line); border-radius:12px; padding:14px 10px; text-align:center;
     cursor:pointer; position:relative; background:rgba(0,0,0,calc(var(--gs) * 0.9)); box-shadow:inset 0 1px 0 rgba(255,255,255,var(--gedge)), inset 0 -1px 0 rgba(255,255,255,calc(var(--gedge) * 0.35));}
@@ -3040,21 +3044,29 @@
       <li><span class="pi">📊</span> Všechny nástroje – mise, makra, plán dne</li>
     </ul>
     <div class="paywall-plans">
-      <div class="plan-box" data-plan="month">
-        <div class="pb-tag pb-tag-alt">Sleva 30 %</div>
-        <div class="pb-old">250 Kč</div>
-        <div class="pb-price">175 Kč</div>
+      <div class="plan-box" data-plan="month" data-label="80 Kč / měsíc">
+        <div class="pb-old" style="visibility:hidden">0 Kč</div>
+        <div class="pb-price">80 Kč</div>
         <div class="pb-period">/ měsíc</div>
+        <div class="pb-sub">kdykoli zrušíš</div>
       </div>
-      <div class="plan-box best" data-plan="year">
-        <div class="pb-tag">Ušetříš 19 %</div>
-        <div class="pb-old">2 100 Kč</div>
-        <div class="pb-price">1 700 Kč</div>
+      <div class="plan-box best" data-plan="year" data-label="800 Kč / rok">
+        <div class="pb-tag">Ušetříš 17 %</div>
+        <div class="pb-old">960 Kč</div>
+        <div class="pb-price">800 Kč</div>
         <div class="pb-period">/ rok</div>
+        <div class="pb-sub">jen 67 Kč měsíčně</div>
+      </div>
+      <div class="plan-box" data-plan="lifetime" data-label="1 700 Kč jednorázově">
+        <div class="pb-tag pb-tag-alt">Navždy</div>
+        <div class="pb-old" style="visibility:hidden">0 Kč</div>
+        <div class="pb-price">1 700 Kč</div>
+        <div class="pb-period">jednorázově</div>
+        <div class="pb-sub">zaplatíš jednou, bez obnovy</div>
       </div>
     </div>
-    <button class="paywall-cta" id="paywallSubscribe">🔓 Pokračovat k předplatnému</button>
-    <div class="paywall-note">Platba přes App Store / Google Play se aktivuje po zapojení RevenueCat. Zatím appka jen ukazuje, jak to bude vypadat.</div>
+    <button class="paywall-cta" id="paywallSubscribe">🔓 Pokračovat – 800 Kč / rok</button>
+    <div class="paywall-note">Měsíční a roční předplatné se obnovuje automaticky a jde zrušit v App Store / Google Play. Doživotní přístup se platí jednou. Platba se aktivuje po zapojení RevenueCat – zatím appka jen ukazuje, jak to bude vypadat.</div>
     <div class="promo-row">
       <input id="promoInput" placeholder="Mám promo kód">
       <button id="promoBtn">Uplatnit</button>
@@ -3131,7 +3143,7 @@
     <div class="home-bottom-controls">
     <button id="exitAppBtn" class="home-bottom-btn home-bottom-btn-exit" style="display:none;">🚪 Exit</button>
   </div>
-  <div style="text-align:center; font-family:'Space Mono',monospace; font-size:13px; color:var(--muted); opacity:0.7; padding:0 0 18px;">build V31h · 2026-11-25</div>
+  <div style="text-align:center; font-family:'Space Mono',monospace; font-size:13px; color:var(--muted); opacity:0.7; padding:0 0 18px;">build V31i · 2026-12-18</div>
 </div>
 
 <nav class="bottom-nav" id="bottomNav">
@@ -10136,13 +10148,15 @@ document.querySelectorAll('.plan-box').forEach(pb=>{
   pb.addEventListener('click', ()=>{
     document.querySelectorAll('.plan-box').forEach(b=>b.classList.remove('best'));
     pb.classList.add('best');
+    document.getElementById('paywallSubscribe').textContent = '🔓 Pokračovat – ' + (pb.dataset.label||'');
   });
 });
 document.getElementById('paywallSubscribe').addEventListener('click', ()=>{
   // Až bude appka zabalená přes Capacitor + RevenueCat, tady se zavolá
   // skutečný nákup (Purchases.purchasePackage) a state.premium se nastaví
   // podle ověřené účtenky z App Store / Google Play.
-  showToast('🍎 Platba se aktivuje po zapojení RevenueCat (App Store / Google Play)');
+  const pl = (document.querySelector('.plan-box.best')||{dataset:{}}).dataset.plan || 'year';   // month | year | lifetime → RevenueCat balíček
+  showToast('🍎 Platba ('+({month:'měsíční',year:'roční',lifetime:'doživotní'}[pl])+') se aktivuje po zapojení RevenueCat (App Store / Google Play)');
 });
 document.getElementById('promoBtn').addEventListener('click', ()=>{
   const code = document.getElementById('promoInput').value.trim().toUpperCase();
