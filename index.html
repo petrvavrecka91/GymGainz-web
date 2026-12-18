@@ -1318,6 +1318,14 @@
   .sp-scroll{max-height:52vh; overflow-y:auto; margin:6px -4px 10px; padding:0 4px; -webkit-overflow-scrolling:touch;}
   .sp-scroll .sp-pick{margin:6px 0 4px;}
   #spQ{margin:0 0 4px;}
+  .wo-top-tabs.t3 button{font-size:calc(12.6px * var(--font-scale)); padding:10px 3px; letter-spacing:-0.01em; white-space:nowrap;}
+  .sp-sum{display:flex; align-items:center; gap:14px; margin:6px 0 10px; padding:10px 14px; border:1px solid var(--line); border-radius:12px; background:rgba(0,0,0,calc(var(--gs) * 0.9));}
+  .sp-sum svg{flex:0 0 auto;}
+  .sp-leg{font-size:calc(12.8px * var(--font-scale)); line-height:1.6;}
+  .sp-leg i{display:inline-block; width:9px; height:9px; border-radius:50%; margin-right:7px;}
+  .sp-chartbox{padding:10px 8px 4px; border:1px solid var(--line); border-radius:12px; background:rgba(0,0,0,calc(var(--gs) * 0.9));}
+  .sp-chart{width:100%; height:auto; display:block;}
+  .fd-ename .sp-dots{font-size:10.5px; letter-spacing:2px; color:var(--accent-light);}
   .fd-lib{display:flex; align-items:center; gap:6px; margin-bottom:7px;}
   .fd-lib > button:first-child{flex:1; text-align:left; padding:10px 12px; border-radius:12px; border:1px solid var(--line); background:rgba(0,0,0,calc(var(--gs) * 0.9)); color:var(--text); cursor:pointer; font-family:inherit; box-shadow:inset 0 1px 0 rgba(255,255,255,var(--gedge)), inset 0 -1px 0 rgba(255,255,255,calc(var(--gedge) * 0.35));}
   .fs-stat{display:flex; flex-wrap:wrap; gap:6px; margin:0 0 8px;} .fs-stat .fs-err{flex-basis:100%; margin:0; font-size:calc(12.6px * var(--font-scale));}
@@ -2882,8 +2890,9 @@
       </div>
     </div>
   </header>
-  <div class="wo-top-tabs" id="kitTabs" style="margin:8px 0 12px;">
+  <div class="wo-top-tabs t3" id="kitTabs" style="margin:8px 0 12px;">
     <button id="kitTabFood">🍽️ Deník jídla</button>
+    <button id="kitTabSupp">💊 Suplementy</button>
     <button class="on">🍳 Recepty</button>
   </div>
 
@@ -3183,7 +3192,7 @@
     <div class="home-bottom-controls">
     <button id="exitAppBtn" class="home-bottom-btn home-bottom-btn-exit" style="display:none;">🚪 Exit</button>
   </div>
-  <div style="text-align:center; font-family:'Space Mono',monospace; font-size:13px; color:var(--muted); opacity:0.7; padding:0 0 18px;">build V31o · 2026-12-18</div>
+  <div style="text-align:center; font-family:'Space Mono',monospace; font-size:13px; color:var(--muted); opacity:0.7; padding:0 0 18px;">build V31p · 2026-12-18</div>
 </div>
 
 <nav class="bottom-nav" id="bottomNav">
@@ -3341,8 +3350,9 @@
       <div class="logo-wrap"><div class="logo"><span class="dot"></span>GYM GAINZ</div><div class="slogan slogan-shoju">Deník jídla</div></div>
       <button class="hdr-btn exit-btn" id="foodClose">← Zpět</button>
     </header>
-    <div class="wo-top-tabs" style="margin-top:16px;">
-      <button class="on">🍽️ Deník jídla</button>
+    <div class="wo-top-tabs t3" style="margin-top:16px;">
+      <button id="foodTabDiary" class="on">🍽️ Deník jídla</button>
+      <button id="foodTabSupp">💊 Suplementy</button>
       <button id="foodTabRec">🍳 Recepty</button>
     </div>
     <div id="foodContent" style="margin-top:10px; padding-bottom:90px;"></div>
@@ -9978,6 +9988,8 @@ document.getElementById('workoutToggle').addEventListener('click', ()=>{
   }
 });
 document.getElementById('foodTabRec').addEventListener('click', ()=>openHomeSub('kitchen'));
+document.getElementById('foodTabDiary').addEventListener('click', ()=>{ foodMode = 'diary'; renderFoodDiary(); });
+document.getElementById('foodTabSupp').addEventListener('click', ()=>{ foodMode = 'supp'; renderFoodDiary(); });
 document.getElementById('workoutOverlay').addEventListener('click', (e)=>{
   if(e.target === document.getElementById('workoutOverlay')) goHome();
 });
@@ -10042,6 +10054,7 @@ function renderDayMacros(){
 }
 document.getElementById('dmToggle').addEventListener('click', ()=>openHomeSub('food'));
 document.getElementById('kitTabFood').addEventListener('click', ()=>openHomeSub('food'));
+document.getElementById('kitTabSupp').addEventListener('click', ()=>openHomeSub('supp'));
 
 // ===== VLASTNÍ RECEPTY + SDÍLENÍ =====
 // Až bude backend s účty: nahradit localStorage za API (POST recept, GET sdílené)
@@ -11908,7 +11921,7 @@ function openHomeSubReal(section){
   document.getElementById('missionsOverlay').classList.remove('open');
   document.getElementById('achOverlay').classList.remove('open');
   document.getElementById('progressOverlay').classList.remove('open');
-  document.querySelectorAll('.bn-btn').forEach(b=>b.classList.toggle('on', b.dataset.nav===section || (b.dataset.nav==='food' && section==='kitchen') || (b.dataset.nav==='home' && section==='progress')));
+  document.querySelectorAll('.bn-btn').forEach(b=>b.classList.toggle('on', b.dataset.nav===section || (b.dataset.nav==='food' && (section==='kitchen' || section==='supp')) || (b.dataset.nav==='home' && section==='progress')));
   document.body.dataset.sec = section; // kuchyne (zakladni .wrap) je videt jen na zalozce JIDLO
   if(section==='training'){ woEditMode = false; woEditSub = null; woEditOpen = null; woQuickIdx = null; woMenuIdx = null; woSnap = null;
     document.getElementById('workoutOverlay').classList.add('open');
@@ -11933,7 +11946,8 @@ function openHomeSubReal(section){
   else if(section==='missions'){ document.getElementById('missionsOverlay').classList.add('open'); renderMissions(); }
   else if(section==='achievements'){ document.getElementById('achOverlay').classList.add('open'); renderAchievements(); }
   else if(section==='progress'){ progView = null; document.getElementById('progressOverlay').classList.add('open'); renderProgress(); }
-  else if(section==='food'){ document.getElementById('foodOverlay').classList.add('open'); foodDate = todayKey(); renderFoodDiary(); }
+  else if(section==='food'){ document.getElementById('foodOverlay').classList.add('open'); foodDate = todayKey(); foodMode = 'diary'; renderFoodDiary(); }
+  else if(section==='supp'){ document.getElementById('foodOverlay').classList.add('open'); foodDate = todayKey(); foodMode = 'supp'; renderFoodDiary(); }
   else if(section==='notebook'){ document.getElementById('notebookOverlay').classList.add('open'); nbOpenEx = null; nbOpenDay = null; renderNotebook(); }
   else if(section==='home'){ document.getElementById('homeOverlay').classList.add('open'); renderHome(); }
 }
@@ -16124,46 +16138,105 @@ function suppStatus(c, v){
   return {t:'v pásmu ✓', col:'#34d399'};
 }
 function suppRngText(s, c){ return c.rng || (suppFmt(c.lo)+'–'+suppFmt(c.hi)+' '+s.u+'/den'); }
-function suppSectionHTML(key){
+function suppKind(c, v){
+  if(!v) return 'none';
+  if(c.lim && v > c.lim) return 'danger';
+  if(c.nz) return 'ok';
+  if(v > c.hi) return 'over';
+  if(v < c.lo) return 'under';
+  return 'ok';
+}
+const SUPP_KCOL = {ok:'#34d399', under:'#60a5fa', over:'#fbbf24', danger:'#ef4444', none:'rgba(255,255,255,0.14)'};
+function foodTabsSync(){
+  const d = document.getElementById('foodTabDiary'), s = document.getElementById('foodTabSupp');
+  if(d) d.classList.toggle('on', foodMode!=='supp');
+  if(s) s.classList.toggle('on', foodMode==='supp');
+  const sl = document.querySelector('#foodOverlay .slogan-shoju'); if(sl) sl.textContent = foodMode==='supp' ? 'Suplementy' : 'Deník jídla';
+}
+// jeden přehledný graf: každá látka je řádek, délka pruhu = kolik % horní hranice doporučené dávky je dnes zapsáno
+function suppChartSVG(rows){
+  const W = 340, rh = 25, top = 8, bx = 104, bw = 170, MAXP = 2.0, H = top + rows.length*rh + 22;
+  const X = p => bx + Math.min(p, MAXP)/MAXP*bw;
+  let g = '';
+  [0, 0.5, 1, 1.5, 2].forEach(t=>{
+    g += '<line x1="'+X(t)+'" x2="'+X(t)+'" y1="'+(top-3)+'" y2="'+(H-19)+'" stroke="rgba(255,255,255,'+(t===1 ? 0.6 : 0.12)+')"'+(t===1 ? ' stroke-dasharray="4 3"' : '')+'/>'
+       + '<text x="'+X(t)+'" y="'+(H-6)+'" text-anchor="middle" fill="'+(t===1 ? '#f2f2f7' : '#9a9aab')+'" font-size="9.5" font-family="monospace">'+(t*100)+' %</text>';
+  });
+  rows.forEach((r, i)=>{
+    const y = top + i*rh, c = r.c, hi = c.hi, v = r.v, k = r.k, col = SUPP_KCOL[k];
+    const nm = r.s.name.length > 13 ? r.s.name.slice(0, 12)+'…' : r.s.name;
+    g += '<text x="0" y="'+(y+16)+'" fill="#f2f2f7" font-size="11.5">'+r.s.ico+' '+homeEsc(nm)+'</text>'
+      + '<rect x="'+bx+'" y="'+(y+5)+'" width="'+bw+'" height="13" rx="6.5" fill="rgba(255,255,255,0.08)"/>'
+      + '<rect x="'+X(c.lo/hi)+'" y="'+(y+5)+'" width="'+Math.max(2, X(1)-X(c.lo/hi))+'" height="13" fill="rgba(52,211,153,0.30)"/>'
+      + (v ? '<rect x="'+bx+'" y="'+(y+8)+'" width="'+Math.max(4, X(v/hi)-bx)+'" height="7" rx="3.5" fill="'+col+'"/>' : '')
+      + (v/hi > MAXP ? '<text x="'+(bx+bw+3)+'" y="'+(y+16)+'" fill="'+col+'" font-size="11" font-weight="bold">›</text>' : '')
+      + (c.lim && c.lim/hi <= MAXP ? '<rect x="'+(X(c.lim/hi)-1)+'" y="'+(y+3)+'" width="2" height="17" rx="1" fill="#ef4444"/>' : '')
+      + '<text x="'+W+'" y="'+(y+16)+'" text-anchor="end" fill="'+(v ? col : '#9a9aab')+'" font-size="10.5" font-family="monospace">'+(v ? suppFmt(v)+' '+homeEsc(r.s.u) : '–')+'</text>';
+  });
+  return '<svg viewBox="0 0 '+W+' '+H+'" class="sp-chart" role="img" aria-label="Přehled dnešních dávek suplementů">'+g+'</svg>';
+}
+// jeden malý prstenec: kolik látek je dnes v doporučeném pásmu
+function suppRingSVG(cnt, total){
+  const r = 27, C = 2*Math.PI*r; let off = 0, s = '';
+  ['ok','under','over','danger','none'].forEach(k=>{
+    if(!cnt[k]) return;
+    const len = cnt[k]/total*C;
+    s += '<circle cx="36" cy="36" r="'+r+'" fill="none" stroke="'+SUPP_KCOL[k]+'" stroke-width="9" stroke-dasharray="'+Math.max(0, len-1.5)+' '+(C-Math.max(0, len-1.5))+'" stroke-dashoffset="'+(-off)+'" transform="rotate(-90 36 36)"/>';
+    off += len;
+  });
+  return '<svg width="72" height="72" viewBox="0 0 72 72">'+s+'<text x="36" y="41" text-anchor="middle" fill="#f2f2f7" font-size="15" font-weight="bold" font-family="Oxanium,sans-serif">'+cnt.ok+'/'+total+'</text></svg>';
+}
+function suppViewHTML(key){
   const P = suppProf(), sel = suppSel().map(suppById).filter(Boolean);
   const who = [P.est ? 'výchozí váha '+P.w+' kg (doplň ji v Profilu)' : suppFmt(P.wRaw)+' kg', P.h ? P.h+' cm' : '', P.sex==='male' ? 'muž' : P.sex==='female' ? 'žena' : '', P.age ? P.age+' let' : ''].filter(Boolean).join(' · ');
   let h = '<p class="sp-who">Dávky počítané pro: <b>'+who+'</b>'+(P.adj ? '<br>BMI je nad 30, dávky na kg počítám z upravené váhy '+suppFmt(P.w)+' kg.' : '')+'</p>';
+  const rows = sel.map(s=>{ const c = s.calc(P, key), v = suppGet(key, s.id); return {s:s, c:c, v:v, k:suppKind(c, v)}; });
+  const chartRows = rows.filter(r=>!r.c.nz), noRef = rows.filter(r=>r.c.nz);
   if(!sel.length){
     h += '<p class="nb-none">Zatím nemáš vybrané žádné látky. Vyber ty, které bereš, a uvidíš doporučené dávkování.</p>';
+  } else {
+    if(chartRows.length){
+      const cnt = {ok:0, under:0, over:0, danger:0, none:0}; chartRows.forEach(r=>cnt[r.k]++);
+      const leg = [['ok','v pásmu'],['under','pod pásmem'],['over','nad pásmem'],['danger','nad bezpečným limitem'],['none','dnes nic']].filter(a=>cnt[a[0]]).map(a=>'<div><i style="background:'+SUPP_KCOL[a[0]]+'"></i>'+cnt[a[0]]+'× '+a[1]+'</div>').join('');
+      h += '<div class="sp-sum">'+suppRingSVG(cnt, chartRows.length)+'<div class="sp-leg">'+leg+'</div></div>';
+      h += '<div class="sp-chartbox">'+suppChartSVG(chartRows)+'</div>'
+        + '<p class="nb-note" style="margin:4px 0 0;">Délka pruhu = kolik % horní hranice doporučené dávky máš dnes zapsáno. Zelené pásmo je doporučená dávka, čárkovaná čára je 100 %, červená čárka je horní bezpečný limit (pokud se vejde do grafu).'
+        + (noRef.length ? ' Látky bez ověřeného doporučení ('+noRef.map(r=>homeEsc(r.s.name)).join(', ')+') jsou jen v seznamu.' : '') + '</p>';
+    }
+    h += '<h4 class="fd-h">Moje suplementy '+(key===todayKey() ? 'dnes' : '')+'</h4>';
+    rows.forEach(r=>{
+      const s = r.s, c = r.c, v = r.v;
+      let dots = '';
+      for(let i=6;i>=0;i--){ const on = suppGet(foodShift(key,-i), s.id); dots += on ? '●' : '○'; }
+      h += '<div class="fd-entry" data-spinfo="'+homeEsc(s.id)+'" style="cursor:pointer;"><div class="fd-ename"><span>'+s.ico+'</span><div><b>'+homeEsc(s.name)+'</b><small>'+homeEsc(suppRngText(s, c))+'<br><span class="sp-dots" title="posledních 7 dní">'+dots+'</span></small></div></div>'
+        + '<div class="fd-ekcal"><b style="color:'+(v ? SUPP_KCOL[r.k] : 'var(--muted)')+'">'+suppFmt(v)+'</b><small>'+homeEsc(s.u)+'</small></div>'
+        + '<div class="fd-pbtns">'+(v ? '<button type="button" class="fd-port" data-spm="'+homeEsc(s.id)+'" title="Ubrat dávku">−</button>' : '')+'<button type="button" class="fd-port" data-spp="'+homeEsc(s.id)+'" title="Přidat dávku '+suppFmt(c.dose)+' '+homeEsc(s.u)+'">＋</button></div></div>';
+    });
+    h += '<p class="nb-note" style="margin:2px 0 0;">Tlačítko ＋ přidá jednu dávku (u každé látky je v detailu), − ji ubere. Klepnutí na řádek otevře detail a zdroj doporučení.</p>';
   }
-  sel.forEach(s=>{
-    const c = s.calc(P, key), v = suppGet(key, s.id), st = suppStatus(c, v);
-    const scale = Math.max(c.sc || 0, (c.lim || c.hi || c.dose*6) * 1.3);
-    const pc = x => Math.max(0, Math.min(100, x/scale*100));
-    let dots = '';
-    for(let i=6;i>=0;i--){ const on = suppGet(foodShift(key,-i), s.id); dots += '<span class="'+(on ? 'd1' : '')+'">'+(on ? '●' : '○')+'</span>'; }
-    h += '<div class="sp-row" data-sprow="'+homeEsc(s.id)+'">'
-      + '<div class="sp-top"><button type="button" class="sp-name" data-spinfo="'+homeEsc(s.id)+'"><b>'+s.ico+' '+homeEsc(s.name)+'</b><small>'+homeEsc(suppRngText(s, c))+' · klepni pro detail</small></button>'
-      + '<div class="sp-val"><b>'+suppFmt(v)+'</b><small>'+homeEsc(s.u)+' dnes</small></div></div>'
-      + '<div class="sp-bar">' + (c.nz ? '' : '<i class="sp-zone" style="left:'+pc(c.lo)+'%; width:'+Math.max(1.5, pc(c.hi)-pc(c.lo))+'%"></i>')
-      + (v ? '<i class="sp-fill" style="width:'+Math.max(1.5, pc(v))+'%; background:'+st.col+'"></i>' : '')
-      + (c.lim ? '<i class="sp-lim" style="left:calc('+pc(c.lim)+'% - 1px)"></i>' : '') + '</div>'
-      + '<div class="sp-btm"><button type="button" class="sp-m" data-spm="'+homeEsc(s.id)+'" aria-label="Ubrat dávku">−</button>'
-      + '<button type="button" class="sp-p" data-spp="'+homeEsc(s.id)+'">＋ '+suppFmt(c.dose)+' '+homeEsc(s.u)+'</button>'
-      + '<div class="sp-meta"><span class="sp-st" style="color:'+st.col+'">'+st.t+'</span><span class="sp-dots" title="posledních 7 dní">'+dots+'</span></div></div></div>';
-  });
   h += '<button type="button" class="sp-add" id="suppPick">'+(sel.length ? '✏️ Upravit seznam látek' : '＋ Vybrat látky, které beru')+'</button>';
-  h += '<p class="nb-note">Orientační doporučení podle ISSN, EFSA a NIH, nenahrazují radu lékaře. Při těhotenství, kojení, nemoci, užívání léků a do 18 let se poraď s lékařem. Zelené pásmo je doporučená dávka, červená čárka je horní bezpečná hranice. U látek označených „dávka dle obalu“ nemám ověřené doporučení, jen si hlídáš, co jsi vzal.</p>';
+  h += '<p class="nb-note">Orientační doporučení podle ISSN, EFSA a NIH, nenahrazují radu lékaře. Při těhotenství, kojení, nemoci, užívání léků a do 18 let se poraď s lékařem. U látek označených „dávka dle obalu“ nemám ověřené doporučení, jen si hlídáš, co jsi vzal.</p>';
   return h;
 }
-function suppRender(){
-  const box = document.getElementById('suppBox'); if(!box) return;
-  const key = foodDate || todayKey();
-  box.innerHTML = suppSectionHTML(key);
-  box.querySelectorAll('[data-spp],[data-spm]').forEach(b=>b.addEventListener('click', ()=>{
+function renderSuppView(){
+  const el = document.getElementById('foodContent'); if(!el) return;
+  if(!foodDate) foodDate = todayKey();
+  foodTabsSync();
+  const key = foodDate, isToday = key===todayKey();
+  el.innerHTML = '<div class="fd-datebar"><button id="spPrev">‹</button><b>'+foodDateLabel(key)+'</b><button id="spNext" '+(isToday?'disabled':'')+'>›</button></div>' + suppViewHTML(key);
+  document.getElementById('spPrev').addEventListener('click', ()=>{ foodDate = foodShift(foodDate,-1); renderSuppView(); });
+  document.getElementById('spNext').addEventListener('click', ()=>{ if(foodDate!==todayKey()){ foodDate = foodShift(foodDate,1); renderSuppView(); } });
+  el.querySelectorAll('[data-spp],[data-spm]').forEach(b=>b.addEventListener('click', ev=>{
+    ev.stopPropagation();
     const id = b.dataset.spp || b.dataset.spm, s = suppById(id); if(!s) return;
     const c = s.calc(suppProf(), key);
     suppAdd(key, id, b.dataset.spp ? c.dose : -c.dose);
-    suppRender();
+    renderSuppView();
   }));
-  box.querySelectorAll('[data-spinfo]').forEach(b=>b.addEventListener('click', ()=>suppInfo(b.dataset.spinfo, key)));
+  el.querySelectorAll('[data-spinfo]').forEach(b=>b.addEventListener('click', ()=>suppInfo(b.dataset.spinfo, key)));
   const pk = document.getElementById('suppPick'); if(pk) pk.addEventListener('click', suppPick);
 }
+function suppRender(){ renderSuppView(); }
 function suppInfo(id, key){
   const s = suppById(id); if(!s) return;
   const P = suppProf(), c = s.calc(P, key), ev = SUPP_EV[s.ev];
@@ -16224,6 +16297,7 @@ function suppNew(){
 
 // --- deník ---
 let foodDate = null;
+let foodMode = 'diary';
 function foodDateLabel(key){
   const diff = Math.round((dateKeyToTime(todayKey()) - dateKeyToTime(key))/86400000);
   const d = new Date(dateKeyToTime(key));
@@ -16232,6 +16306,8 @@ function foodDateLabel(key){
 }
 function renderFoodDiary(){
   if(!foodDate) foodDate = todayKey();
+  if(foodMode==='supp'){ renderSuppView(); return; }
+  foodTabsSync();
   const el = document.getElementById('foodContent');
   const tg = foodTargets(), tot = foodDayTotals(foodDate);
   const isToday = foodDate===todayKey();
@@ -16266,7 +16342,6 @@ function renderFoodDiary(){
     </div>
     <h4 class="fd-h">Zapsáno ${isToday?'dnes':''}</h4>${list}
     <h4 class="fd-h">Posledních 7 dní (kcal)</h4><p class="nb-note" style="margin:0 0 4px;">Klepni na sloupec a zobrazí se zapsané jídlo toho dne.</p>${foodWeekChart(weekEnd, tg, foodDate)}
-    <h4 class="fd-h">💊 Suplementy</h4><div id="suppBox"></div>
     <p class="nb-note">Hodnoty z fotky tabulky a čárového kódu jsou jen tak přesné, jak je na obalu. Kalorie z receptů jsou odhad. Cíle jsou orientační, nenahrazují radu výživového poradce.</p>
 `;
   el.querySelectorAll('.fd-wk').forEach(g=>g.addEventListener('click', ()=>{ foodDate = g.dataset.wk; renderFoodDiary(); const ov = el.closest('.page-overlay'); if(ov) ov.scrollTo({top:0, behavior:'smooth'}); }));
@@ -16299,7 +16374,6 @@ function renderFoodDiary(){
   });
   document.getElementById('fdSearch').addEventListener('click', ()=>openFoodSearch(''));
   document.getElementById('fdPhoto').addEventListener('click', openFoodPhotoMenu);
-  suppRender();
 }
 
 // --- sdílený panel (modal nad vším) ---
