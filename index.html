@@ -1314,6 +1314,10 @@
   .sp-chip b{font-size:calc(13.4px * var(--font-scale));} .sp-chip small{font-size:calc(11.8px * var(--font-scale));}
   .sp-chip.on{border-color:var(--accent); background:rgba(var(--accent-rgb),0.16);}
   .sp-rng{font-family:'Oxanium',sans-serif; font-size:calc(16px * var(--font-scale)); margin:2px 0 8px; color:var(--accent-light);}
+  .sp-grp{font-family:'Oxanium',sans-serif; text-transform:uppercase; letter-spacing:0.04em; font-size:calc(12.6px * var(--font-scale)); color:var(--accent); margin:12px 0 2px;}
+  .sp-scroll{max-height:52vh; overflow-y:auto; margin:6px -4px 10px; padding:0 4px; -webkit-overflow-scrolling:touch;}
+  .sp-scroll .sp-pick{margin:6px 0 4px;}
+  #spQ{margin:0 0 4px;}
   .fd-lib{display:flex; align-items:center; gap:6px; margin-bottom:7px;}
   .fd-lib > button:first-child{flex:1; text-align:left; padding:10px 12px; border-radius:12px; border:1px solid var(--line); background:rgba(0,0,0,calc(var(--gs) * 0.9)); color:var(--text); cursor:pointer; font-family:inherit; box-shadow:inset 0 1px 0 rgba(255,255,255,var(--gedge)), inset 0 -1px 0 rgba(255,255,255,calc(var(--gedge) * 0.35));}
   .fs-stat{display:flex; flex-wrap:wrap; gap:6px; margin:0 0 8px;} .fs-stat .fs-err{flex-basis:100%; margin:0; font-size:calc(12.6px * var(--font-scale));}
@@ -3179,7 +3183,7 @@
     <div class="home-bottom-controls">
     <button id="exitAppBtn" class="home-bottom-btn home-bottom-btn-exit" style="display:none;">🚪 Exit</button>
   </div>
-  <div style="text-align:center; font-family:'Space Mono',monospace; font-size:13px; color:var(--muted); opacity:0.7; padding:0 0 18px;">build V31n · 2026-12-18</div>
+  <div style="text-align:center; font-family:'Space Mono',monospace; font-size:13px; color:var(--muted); opacity:0.7; padding:0 0 18px;">build V31o · 2026-12-18</div>
 </div>
 
 <nav class="bottom-nav" id="bottomNav">
@@ -15928,7 +15932,7 @@ function foodWeekChart(endKey, tg, selKey){
   return `<svg viewBox="0 0 ${W} ${H}" class="fd-week">${g}</svg>`;
 }
 
-// --- suplementy: doporučené dávky podle váhy, výšky, pohlaví a věku (zdroje ISSN, EFSA) ---
+// --- suplementy: doporučené dávky podle váhy, výšky, pohlaví a věku (zdroje ISSN, EFSA, NIH) ---
 function suppFmt(v){ v = Math.round(v*10)/10; return (v%1 ? v.toFixed(1) : String(v)).replace('.',','); }
 function suppProf(){
   const p = profState();
@@ -15943,14 +15947,19 @@ function suppProf(){
   }
   return {w:w, wRaw:wRaw, h:h, sex:sex, age:age, adj:adj, est:!wRaw};
 }
-const SUPP_EV = {strong:['silný důkaz','#34d399'], good:['dobrý důkaz','#a3e635'], mixed:['smíšené studie','#fbbf24'], weak:['slabý důkaz','#f97316'], basic:['základní živina','#60a5fa']};
+const SUPP_EV = {strong:['silný důkaz','#34d399'], good:['dobrý důkaz','#a3e635'], mod:['střední důkaz','#c6e03a'], mixed:['smíšené studie','#fbbf24'], weak:['slabý důkaz','#f97316'], basic:['základní živina','#60a5fa'], nodose:['dávka dle obalu','#9a9aab']};
+const SUPP_GRP = [['sport','🏋️ Výkon a svaly'],['amino','🧬 Bílkoviny a aminokyseliny'],['herb','🌿 Rostliny a podpora'],['vit','🍊 Vitaminy'],['min','🪨 Minerály'],['health','❤️ Zdraví a ostatní'],['own','🧪 Vlastní látky']];
+const SUPP_NZ = 'Pro tuto látku nemám v ověřených zdrojích (ISSN, EFSA, NIH) jednotné doporučení podle váhy. Řiď se dávkou na obalu, nepřekračuj ji a při užívání léků, v těhotenství a při nemoci se poraď s lékařem.';
+const nz = (dose, tip, rng) => () => ({nz:true, lo:0, hi:0, dose:dose, rng:rng || 'dávka podle obalu', tip:tip || SUPP_NZ});
+const ulc = (hi, lim, dose, rng, tip, extra) => () => Object.assign({lo:0, hi:hi, lim:lim, dose:dose, rng:rng, tip:tip}, extra || {});
 const SUPP_LIST = [
-  {id:'creatine', ico:'💪', name:'Kreatin', u:'g', ev:'strong', src:'ISSN 2017 (kreatin)', calc:(P)=>{
+  // --- výkon a svaly ---
+  {id:'creatine', grp:'sport', ico:'💪', name:'Kreatin', u:'g', ev:'strong', src:'ISSN 2017 (kreatin)', calc:(P)=>{
     const t = Math.min(10, Math.max(3, Math.round(0.05*P.w*2)/2));
     return {lo:3, hi:Math.max(5, Math.ceil(t)), dose:Math.max(1, Math.round(t)), sc:10,
       tip:'Udržovací dávka je 3–5 g denně (ISSN), pro tvou váhu vychází cca '+suppFmt(t)+' g. Volitelně nasycení: 0,3 g/kg/den (u tebe cca '+Math.round(0.3*P.w)+' g, rozděleně do více dávek) alespoň 3 dny, potom zase 3–5 g. Bere se každý den.'};
   }},
-  {id:'caffeine', ico:'☕', name:'Kofein', u:'mg', ev:'strong', src:'EFSA 2015 (kofein)', calc:(P)=>{
+  {id:'caffeine', grp:'sport', ico:'☕', name:'Kofein', u:'mg', ev:'strong', src:'EFSA 2015 (bezpečnost), ISSN 2021 (výkon)', calc:(P)=>{
     const r5 = v=>Math.round(v/5)*5;
     const minor = P.age && P.age<18;
     const single = minor ? r5(3*P.w) : r5(Math.min(200, 3*P.w));
@@ -15958,51 +15967,150 @@ const SUPP_LIST = [
     return {lo:0, hi:single, lim:daily, dose:50, overTxt:'víc rozlož do dne',
       rng:minor ? 'do '+daily+' mg/den (3 mg/kg)' : 'do '+single+' mg jednorázově · max '+daily+' mg/den',
       tip:(minor ? 'Do 18 let doporučuje EFSA nejvýš 3 mg/kg za den, tedy '+daily+' mg, ze všech zdrojů. ' : 'Jednorázově do '+single+' mg (3 mg/kg, strop 200 mg), za den celkem do '+daily+' mg (5,7 mg/kg, strop 400 mg) ze všech zdrojů: káva, čaj, cola, energy drinky, předtréninky. ')
-        + 'Už 100 mg může někomu zkrátit a zhoršit spánek, hlavně večer.'
+        + 'Už 100 mg může někomu zkrátit a zhoršit spánek, hlavně večer. Sportovní studie (ISSN) používají 3–6 mg/kg, což je u tebe '+Math.round(3*P.w)+'–'+Math.round(6*P.w)+' mg; horní část přesahuje jednorázovou hranici EFSA, proto je pásmo nastavené konzervativně.'
         + (P.sex==='female' ? ' V těhotenství a při kojení je limit 200 mg za den.' : '')};
   }},
-  {id:'protein', ico:'🥛', name:'Bílkovinný prášek', u:'g', ev:'strong', src:'ISSN 2017 (bílkoviny a cvičení)', calc:(P, key)=>{
+  {id:'betaalanine', grp:'sport', ico:'⚡', name:'Beta-alanin', u:'g', ev:'good', src:'ISSN 2015 (beta-alanin)', calc:()=>({
+    lo:4, hi:6, dose:1.6, sc:8,
+    tip:'4–6 g denně alespoň 4 týdny (ISSN). Rozděl na dávky po cca 1,6 g, omezíš mravenčení kůže. Pomáhá hlavně u zátěže trvající 1–4 minuty.'})},
+  {id:'citrulline', grp:'sport', ico:'🍉', name:'Citrulin (malát)', u:'g', ev:'mixed', src:'meta-analýzy 2020–2021 (citrulin)', calc:()=>({
+    lo:6, hi:8, dose:2, sc:12, rng:'6–8 g malátu (nebo 3–4 g L-citrulinu)',
+    tip:'Nejčastěji se používá 8 g citrulin malátu 40–60 minut před tréninkem; meta-analýza 6–8 g přidala v průměru 3 opakování do selhání. Čistého L-citrulinu stačí 3–4 g. Výsledky studií jsou smíšené.'})},
+  {id:'hmb', grp:'sport', ico:'🧱', name:'HMB', u:'g', ev:'good', src:'ISSN 2025 (HMB)', calc:(P)=>{
+    const t = Math.round(0.038*P.w*10)/10;
+    return {lo:t, hi:6, dose:1, sc:8, rng:suppFmt(t)+'–6 g/den (38 mg/kg)',
+      tip:'ISSN (2025): 38 mg/kg denně, u tebe cca '+suppFmt(t)+' g, spolu s tréninkem. Ve studiích se používalo 1,5–6 g denně. Dlouhodobé užívání je podle dostupných dat bezpečné nejméně rok.'};
+  }},
+  {id:'bicarb', grp:'sport', ico:'🧂', name:'Jedlá soda (bikarbonát)', u:'g', ev:'good', src:'ISSN 2021 (bikarbonát)', calc:(P)=>{
+    const lo = Math.round(0.2*P.w), hi = Math.round(0.5*P.w), opt = Math.round(0.3*P.w);
+    return {lo:lo, hi:hi, dose:5, sc:hi*1.3, rng:'před výkonem '+lo+'–'+hi+' g (0,2–0,5 g/kg)',
+      tip:'Jednorázově před výkonem: nejmíň 0,2 g/kg, optimum 0,3 g/kg, u tebe cca '+opt+' g, 60–180 minut před zátěží (ISSN). Funguje hlavně u intenzivní zátěže trvající 30 s až 12 min. Častý vedlejší účinek jsou žaludeční potíže.'};
+  }},
+  {id:'betaine', grp:'sport', ico:'🥬', name:'Betain', u:'mg', ev:'mixed', src:'EFSA 2017 a 2019 (betain)', calc:(P)=>{
+    const lim = Math.round(6*P.w/10)*10;
+    return {lo:0, hi:lim, lim:lim, dose:100, rng:'max '+lim+' mg/den navíc k jídlu (6 mg/kg)',
+      tip:'EFSA považuje za bezpečných 6 mg/kg denně navíc k jídlu, u tebe cca '+lim+' mg. Žadatel o schválení pro sportovce navrhoval 2,5 g denně, to EFSA nepotvrdila. Při 4 g denně se u lidí s metabolickým syndromem zvýšil cholesterol.'};
+  }},
+  {id:'carnitine', grp:'sport', ico:'🔥', name:'L-karnitin', u:'mg', ev:'nodose', src:'bez ověřené dávky', calc:nz(500)},
+  {id:'taurine', grp:'sport', ico:'🧃', name:'Taurin', u:'mg', ev:'nodose', src:'EFSA 2009 (taurin)', calc:nz(500, 'Doporučená dávka není stanovena. EFSA v pokusech nezjistila nežádoucí účinky taurinu až do 1 000 mg/kg/den (hodnota NOAEL). Řiď se dávkou na obalu.')},
+  {id:'arginine', grp:'sport', ico:'🩸', name:'L-arginin', u:'g', ev:'nodose', src:'bez ověřené dávky', calc:nz(1)},
+  {id:'glutamine', grp:'sport', ico:'🧪', name:'Glutamin', u:'g', ev:'nodose', src:'bez ověřené dávky', calc:nz(5)},
+  {id:'electrolytes', grp:'sport', ico:'💧', name:'Elektrolyty (iontový nápoj)', u:'ks', ev:'nodose', src:'bez ověřené dávky', calc:nz(1, 'Dávka závisí na přípravku a pocení. Řiď se obalem; sodík, draslík a hořčík z elektrolytů počítej do celkového příjmu.', 'porce podle obalu')},
+  {id:'preworkout', grp:'sport', ico:'🚀', name:'Předtréninkový mix', u:'ks', ev:'nodose', src:'bez ověřené dávky', calc:nz(1, 'Přípravky bývají směs více látek a často obsahují kofein. Zapiš jeho množství i do řádku Kofein, ať hlídáš denní limit. Dávku řiď etiketou.', 'porce podle obalu')},
+  {id:'zma', grp:'sport', ico:'🌙', name:'ZMA (zinek, hořčík, B6)', u:'ks', ev:'nodose', src:'bez ověřené dávky', calc:nz(1, 'Směs zinku, hořčíku a vitaminu B6. Zinek, hořčík i B6 počítej i do jejich vlastních řádků, ať nepřekročíš horní hranice (zinek 25 mg, hořčík z doplňků 250 mg, B6 12 mg denně).', 'porce podle obalu')},
+  {id:'gainer', grp:'sport', ico:'🍚', name:'Gainer / sacharidový prášek', u:'g', ev:'nodose', src:'bez ověřené dávky', calc:nz(50, 'Je to zdroj kalorií a sacharidů. Zapiš ho raději do deníku jídla, ať se započítá do denních cílů.')},
+  // --- bílkoviny a aminokyseliny ---
+  {id:'protein', grp:'amino', ico:'🥛', name:'Bílkovinný prášek', u:'g', ev:'strong', src:'ISSN 2017 (bílkoviny a cvičení)', calc:(P, key)=>{
     const sv = Math.round(Math.min(40, Math.max(20, 0.25*P.w)));
     const fromFood = Math.round(foodDayTotals(key).p);
     return {lo:sv, hi:sv*2, dose:sv, rng:'1 porce ≈ '+sv+' g',
       tip:'Jedna porce 0,25 g/kg, u tebe cca '+sv+' g (ISSN: 0,25 g/kg nebo 20–40 g). Celkem za den se pro sílu a svaly doporučuje 1,4–2,0 g/kg, tedy '+Math.round(1.4*P.w)+'–'+Math.round(2*P.w)+' g bílkovin ze všech zdrojů. Dnes z jídla v deníku: '+fromFood+' g.'};
   }},
-  {id:'bcaa', ico:'🧬', name:'BCAA', u:'g', ev:'mixed', src:'ISSN 2007 a přehledy studií', calc:(P)=>{
+  {id:'eaa', grp:'amino', ico:'🔤', name:'EAA (esenciální aminokyseliny)', u:'g', ev:'good', src:'ISSN 2023 (EAA)', calc:()=>({
+    lo:3, hi:18, dose:5, sc:24, rng:'3–18 g na dávku',
+    tip:'Podle ISSN (2023) se tvorba svalových bílkovin rozjíždí už při 1,5–3 g EAA a zhruba kolem 15–18 g na dávku se vyrovná. Doplněk dává smysl hlavně tam, kde nestíháš bílkoviny z jídla.'})},
+  {id:'bcaa', grp:'amino', ico:'🧬', name:'BCAA', u:'g', ev:'mixed', src:'ISSN 2007 a přehledy studií', calc:(P)=>{
     const hi = Math.min(20, Math.max(10, Math.round(0.15*P.w)));
     return {lo:5, hi:hi, dose:5, sc:Math.max(20, hi*1.4),
       tip:'V praxi se používá 5–20 g denně. Horní hranice '+hi+' g je orientační přepočet z tvé váhy, ne oficiální doporučení. Studie jsou smíšené: při dostatku bílkovin (1,4–2,0 g/kg/den) přidávají BCAA jen málo.'};
   }},
-  {id:'betaalanine', ico:'⚡', name:'Beta-alanin', u:'g', ev:'good', src:'ISSN 2015 (beta-alanin)', calc:()=>({
-    lo:4, hi:6, dose:1.6, sc:8,
-    tip:'4–6 g denně alespoň 4 týdny (ISSN). Rozděl na dávky po cca 1,6 g, omezíš mravenčení kůže. Pomáhá hlavně u zátěže trvající 1–4 minuty.'})},
-  {id:'tribulus', ico:'🌿', name:'Tribulus', u:'mg', ev:'weak', src:'systematické přehledy 2014, 2022, 2025', calc:(P)=>({
+  {id:'collagen', grp:'amino', ico:'🦴', name:'Kolagen', u:'g', ev:'nodose', src:'bez ověřené dávky', calc:nz(5)},
+  {id:'glycine', grp:'amino', ico:'🍬', name:'Glycin', u:'g', ev:'nodose', src:'bez ověřené dávky', calc:nz(1)},
+  {id:'nac', grp:'amino', ico:'🫁', name:'NAC (N-acetylcystein)', u:'mg', ev:'nodose', src:'bez ověřené dávky', calc:nz(300)},
+  {id:'theanine', grp:'amino', ico:'🍃', name:'L-theanin', u:'mg', ev:'nodose', src:'bez ověřené dávky', calc:nz(100)},
+  // --- rostliny a podpora ---
+  {id:'tribulus', grp:'herb', ico:'🌿', name:'Tribulus', u:'mg', ev:'weak', src:'systematické přehledy 2014, 2022, 2025', calc:(P)=>({
     lo:400, hi:750, dose:250, sc:1000,
     tip:'Ve studiích 400–750 mg extraktu denně po dobu 1–3 měsíců. Zvýšení testosteronu se v přehledech studií neprokázalo, u poruch erekce je důkaz slabý. Dávka se neřídí váhou.'
       + (P.sex==='female' ? ' U žen jsou jen malé studie na sexuální dysfunkci (250 mg třikrát denně).' : '')})},
-  {id:'omega3', ico:'🐟', name:'Omega-3 (EPA+DHA)', u:'mg', ev:'good', src:'EFSA 2012 (omega-3)', calc:()=>({
-    lo:250, hi:2000, lim:5000, dose:500,
-    tip:'EPA+DHA: 250 mg denně je přiměřený příjem (EFSA), 2–4 g se používá na krevní tlak a triglyceridy. Doplňky do 5 g denně EFSA u dospělých za bezpečné považuje. Počítá se součet EPA a DHA, ne celý obsah oleje v kapsli.'})},
-  {id:'vitd', ico:'☀️', name:'Vitamin D', u:'µg', ev:'basic', src:'EFSA 2016 a 2023 (vitamin D)', calc:()=>({
+  {id:'ashwagandha', grp:'herb', ico:'🪴', name:'Ašvaganda', u:'mg', ev:'mod', src:'NIH ODS (ašvaganda), LiverTox', calc:()=>({
+    lo:240, hi:600, dose:300, sc:800, rng:'240–600 mg extraktu/den',
+    tip:'Ve studiích 240–1 250 mg extraktu denně; u stresu a spánku bylo zlepšení větší při 500–600 mg (NIH). Byly popsány vzácné případy poškození jater, při nemoci jater a cirhóze se nedoporučuje. Dávky platí pro standardizovaný extrakt, ne pro čistý prášek z kořene.'})},
+  {id:'curcumin', grp:'herb', ico:'🟡', name:'Kurkumin', u:'mg', ev:'mod', src:'EFSA 2010, BfR 2021, UK COT', calc:(P)=>{
+    const lim = Math.round(3*P.w/10)*10;
+    return {lo:0, hi:lim, lim:lim, dose:100, rng:'max '+lim+' mg/den (3 mg/kg)',
+      tip:'EFSA stanovila přijatelný denní příjem kurkuminu 3 mg/kg denně, u tebe cca '+lim+' mg, ze všech zdrojů. Německý BfR upozorňuje, že doplňky tuto hranici často překračují (hlavně s piperinem, který vstřebávání zvyšuje), a britský úřad popsal případy poškození jater.'};
+  }},
+  {id:'rhodiola', grp:'herb', ico:'🏔️', name:'Rhodiola (routička)', u:'mg', ev:'nodose', src:'bez ověřené dávky', calc:nz(200)},
+  {id:'ginseng', grp:'herb', ico:'🌱', name:'Ženšen', u:'mg', ev:'nodose', src:'bez ověřené dávky', calc:nz(200)},
+  {id:'fenugreek', grp:'herb', ico:'🫘', name:'Pískavice řecké seno', u:'mg', ev:'nodose', src:'bez ověřené dávky', calc:nz(300)},
+  {id:'tongkat', grp:'herb', ico:'🌴', name:'Tongkat ali', u:'mg', ev:'nodose', src:'bez ověřené dávky', calc:nz(100)},
+  {id:'ecdysterone', grp:'herb', ico:'🦋', name:'Ekdysteron / turkesteron', u:'mg', ev:'nodose', src:'bez ověřené dávky', calc:nz(100)},
+  {id:'greentea', grp:'herb', ico:'🍵', name:'Extrakt ze zeleného čaje', u:'mg', ev:'nodose', src:'bez ověřené dávky', calc:nz(100, 'Extrakty ze zeleného čaje mohou obsahovat kofein a ve vyšších dávkách zatěžovat játra. Dávku řiď obalem a započítej případný kofein.')},
+  {id:'berberine', grp:'herb', ico:'🟠', name:'Berberin', u:'mg', ev:'nodose', src:'bez ověřené dávky', calc:nz(500, 'Berberin ovlivňuje hladinu cukru a může vstupovat do interakcí s léky. Před užíváním ho prober s lékařem, dávku řiď obalem.')},
+  {id:'spirulina', grp:'herb', ico:'🌊', name:'Spirulina', u:'g', ev:'nodose', src:'bez ověřené dávky', calc:nz(1)},
+  {id:'chlorella', grp:'herb', ico:'🟢', name:'Chlorella', u:'g', ev:'nodose', src:'bez ověřené dávky', calc:nz(1)},
+  // --- vitaminy ---
+  {id:'vitd', grp:'vit', ico:'☀️', name:'Vitamin D', u:'µg', ev:'basic', src:'EFSA 2016 a 2023 (vitamin D)', calc:()=>({
     lo:15, hi:25, lim:100, dose:5, sc:110,
     tip:'Přiměřený příjem podle EFSA je 15 µg denně (počítá se s minimem slunce), horní hranice ze všech zdrojů 100 µg denně. 1 µg = 40 IU. Pásmo 15–25 µg je orientační.'})},
-  {id:'magnesium', ico:'🪨', name:'Hořčík', u:'mg', ev:'basic', src:'EFSA 2015 a SCF 2001 (hořčík)', calc:(P)=>{
+  {id:'vitc', grp:'vit', ico:'🍊', name:'Vitamin C', u:'mg', ev:'basic', src:'IOM 2000, UK FSA, EFSA', calc:ulc(1000, 2000, 100, 'do 1 000 mg/den, max 2 000',
+    'Doporučený příjem je 90 mg (muži) a 75 mg (ženy). Horní hranice v USA je 2 000 mg denně (žaludeční potíže, u vyšších dávek ledvinové kameny), britská doporučená hranice z doplňků je 1 000 mg. EFSA horní hranici nestanovila.')},
+  {id:'vite', grp:'vit', ico:'🌻', name:'Vitamin E', u:'mg', ev:'basic', src:'IOM, EFSA (vitamin E)', calc:ulc(15, 300, 5, 'do 15 mg/den, max 300',
+    'Doporučený příjem je 15 mg denně. EFSA dosud uvádí horní hranici 300 mg denně (její revize z roku 2024 se může změnit). Vysoké dávky zhoršují srážlivost krve.')},
+  {id:'vitb6', grp:'vit', ico:'🅱️', name:'Vitamin B6', u:'mg', ev:'basic', src:'EFSA 2023 (B6), IOM', calc:ulc(12, 12, 2, 'do 12 mg/den (horní hranice EFSA)',
+    'Doporučený příjem je 1,3 mg denně, horní hranice z doplňků a jídla podle EFSA (2023) je 12 mg denně. Vysoké dávky dlouhodobě mohou poškodit nervy.')},
+  {id:'folate', grp:'vit', ico:'🥗', name:'Kyselina listová (folát)', u:'µg', ev:'basic', src:'EFSA 2023 (folát), IOM', calc:ulc(400, 1000, 100, 'do 400 µg/den, max 1 000',
+    'Doporučený příjem je 400 µg denně, horní hranice pro kyselinu listovou z doplňků je podle EFSA 1 000 µg denně. Vysoké dávky mohou zamaskovat nedostatek vitaminu B12.')},
+  {id:'vitb12', grp:'vit', ico:'🥩', name:'Vitamin B12', u:'µg', ev:'basic', src:'IOM, EFSA', calc:nz(10, 'Doporučený příjem je 2,4 µg denně. Horní hranice není stanovena (EFSA ani IOM). Při vegetariánské a veganské stravě se B12 běžně doplňuje, dávku řiď obalem.', 'doporučeno 2,4 µg/den, horní hranice není')},
+  {id:'vita', grp:'vit', ico:'🥕', name:'Vitamin A', u:'µg', ev:'nodose', src:'bez ověřené dávky', calc:nz(100, 'Vitamin A je při vysokých dávkách škodlivý (ve vyšších dávkách poškozuje plod). Dávku řiď obalem, v těhotenství bez porady s lékařem nedoplňuj.')},
+  {id:'vitk', grp:'vit', ico:'🥬', name:'Vitamin K', u:'µg', ev:'nodose', src:'bez ověřené dávky', calc:nz(50, 'Vitamin K ovlivňuje léky na ředění krve (warfarin). Při jejich užívání ho nedoplňuj bez porady s lékařem.')},
+  {id:'bcomplex', grp:'vit', ico:'🔋', name:'Vitamíny B-komplex', u:'ks', ev:'nodose', src:'bez ověřené dávky', calc:nz(1, 'Obsah se liší podle přípravku. B6 počítej i do jeho vlastního řádku (horní hranice 12 mg denně).', 'tableta podle obalu')},
+  {id:'biotin', grp:'vit', ico:'💇', name:'Biotin', u:'µg', ev:'nodose', src:'bez ověřené dávky', calc:nz(100, 'Vysoké dávky biotinu mohou zkreslit výsledky laboratorních testů. Před odběrem krve to oznam lékaři.')},
+  {id:'niacin', grp:'vit', ico:'🧫', name:'Niacin (B3)', u:'mg', ev:'nodose', src:'bez ověřené dávky', calc:nz(10, 'Kyselina nikotinová způsobuje zčervenání kůže a podle SCF je její horní hranice 10 mg denně; nikotinamid má hranici vyšší. Dávku řiď obalem.')},
+  {id:'multivit', grp:'vit', ico:'💊', name:'Multivitamin', u:'ks', ev:'nodose', src:'bez ověřené dávky', calc:nz(1, 'Obsahuje směs vitaminů a minerálů. Pokud bereš i jednotlivé vitaminy a minerály, sečti je, ať nepřekročíš horní hranice.', 'tableta podle obalu')},
+  // --- minerály ---
+  {id:'magnesium', grp:'min', ico:'🪨', name:'Hořčík', u:'mg', ev:'basic', src:'EFSA 2015 a SCF 2001 (hořčík)', calc:(P)=>{
     const ai = P.sex==='male' ? 350 : P.sex==='female' ? 300 : 325;
     return {lo:0, hi:250, lim:250, dose:100, rng:'do 250 mg/den z doplňků',
       tip:'Horní hranice z doplňků je 250 mg denně (rozpustné soli hořčíku). Celkový přiměřený příjem včetně jídla je '+ai+' mg denně'+(P.sex ? ' ('+(P.sex==='male'?'muži':'ženy')+')' : '')+', větší část obvykle pokryje strava.'};
   }},
-  {id:'zinc', ico:'🔩', name:'Zinek', u:'mg', ev:'basic', src:'EFSA 2014 (zinek) a SCF 2002', calc:(P)=>{
+  {id:'zinc', grp:'min', ico:'🔩', name:'Zinek', u:'mg', ev:'basic', src:'EFSA 2014 (zinek) a SCF 2002', calc:(P)=>{
     const lo = P.sex==='female' ? 7.5 : 9.4, hi = P.sex==='female' ? 12.7 : 16.3;
     return {lo:0, hi:hi, lim:25, dose:5, rng:'do '+suppFmt(hi)+' mg/den, max 25',
       tip:'Doporučený celkový příjem je '+suppFmt(lo)+'–'+suppFmt(hi)+' mg denně'+(P.sex ? ' ('+(P.sex==='male'?'muži':'ženy')+')' : '')+' podle množství fytátů v jídle (EFSA). Horní hranice ze všech zdrojů je 25 mg denně. Jídlo obvykle pokryje podstatnou část, doplněk ber jen na zbytek.'};
-  }}
+  }},
+  {id:'iron', grp:'min', ico:'🩸', name:'Železo', u:'mg', ev:'basic', src:'EFSA 2024 (železo), IOM', calc:(P)=>({
+    lo:0, hi:40, lim:40, dose:5, rng:'do 40 mg/den (bezpečná hranice EFSA)',
+    tip:'EFSA (2024) považuje za bezpečných 40 mg denně z jídla i doplňků u dospělých. Doporučený příjem je 8 mg u mužů a 18 mg u žen před menopauzou. Vysoké dávky dělají žaludeční potíže, železo proto doplňuj hlavně na základě krevního testu.'})},
+  {id:'calcium', grp:'min', ico:'🦷', name:'Vápník', u:'mg', ev:'basic', src:'EFSA 2012 (vápník), IOM', calc:ulc(1000, 2500, 100, 'celkem kolem 1 000 mg/den, max 2 500',
+    'Doporučený příjem je 1 000 mg denně z jídla i doplňků dohromady, horní hranice podle EFSA je 2 500 mg denně. Většinu obvykle pokryje strava (mléčné výrobky), doplněk ber jen na zbytek.')},
+  {id:'selenium', grp:'min', ico:'🥜', name:'Selen', u:'µg', ev:'basic', src:'EFSA 2023 (selen), IOM', calc:ulc(255, 255, 25, 'do 255 µg/den (horní hranice EFSA)',
+    'Doporučený příjem je 55 µg denně, horní hranice podle EFSA (2023) je 255 µg denně. Při předávkování hrozí vypadávání vlasů a nehtů (selenóza).')},
+  {id:'iodine', grp:'min', ico:'🧂', name:'Jód', u:'µg', ev:'basic', src:'EFSA 2014 (jód), IOM', calc:ulc(600, 600, 50, 'do 600 µg/den (horní hranice EFSA)',
+    'Doporučený příjem je 150 µg denně, horní hranice podle EFSA je 600 µg denně. Nadbytek jódu mění hormony štítné žlázy, při onemocnění štítné žlázy ho nedoplňuj bez porady s lékařem.')},
+  {id:'potassium', grp:'min', ico:'🍌', name:'Draslík', u:'mg', ev:'nodose', src:'bez ověřené dávky', calc:nz(100, 'Draslík z doplňků může být při nemoci ledvin a při některých lécích na tlak nebezpečný. Dávku řiď obalem a poraď se s lékařem.')},
+  {id:'copper', grp:'min', ico:'🪙', name:'Měď', u:'mg', ev:'basic', src:'SCF 2003 (měď)', calc:ulc(5, 5, 1, 'do 5 mg/den (horní hranice)', 'Horní hranice ze všech zdrojů je podle SCF 5 mg denně. Doplňky mědi obvykle nejsou potřeba, běžně se doplňuje spolu se zinkem.')},
+  {id:'manganese', grp:'min', ico:'⚙️', name:'Mangan', u:'mg', ev:'basic', src:'EFSA 2023 (mangan)', calc:ulc(8, 8, 1, 'do 8 mg/den (bezpečná hranice EFSA)', 'EFSA (2023) stanovila bezpečnou hranici příjmu 8 mg denně pro dospělé. Doplňky manganu většinou nejsou potřeba.')},
+  {id:'boron', grp:'min', ico:'🧊', name:'Bor', u:'mg', ev:'basic', src:'EFSA 2004 (bor)', calc:ulc(10, 10, 1, 'do 10 mg/den (horní hranice)', 'Horní hranice pro dospělé je podle EFSA 10 mg denně. Vyšší dávky mohou ovlivnit reprodukční systém.')},
+  // --- zdraví a ostatní ---
+  {id:'omega3', grp:'health', ico:'🐟', name:'Omega-3 (EPA+DHA)', u:'mg', ev:'good', src:'EFSA 2012 (omega-3)', calc:()=>({
+    lo:250, hi:2000, lim:5000, dose:500,
+    tip:'EPA+DHA: 250 mg denně je přiměřený příjem (EFSA), 2–4 g se používá na krevní tlak a triglyceridy. Doplňky do 5 g denně EFSA u dospělých za bezpečné považuje. Počítá se součet EPA a DHA, ne celý obsah oleje v kapsli.'})},
+  {id:'coq10', grp:'health', ico:'🫀', name:'Koenzym Q10', u:'mg', ev:'mod', src:'přehledy studií (CoQ10)', calc:()=>({
+    lo:100, hi:300, dose:100, sc:400, rng:'100–300 mg/den',
+    tip:'Ve studiích se nejčastěji používá 100–300 mg denně a v tomto rozmezí je považován za bezpečný. Pro CoQ10 není stanoven doporučený denní příjem, dávka se liší podle účelu. Ber ho s jídlem, které obsahuje tuk.'})},
+  {id:'melatonin', grp:'health', ico:'🌙', name:'Melatonin', u:'mg', ev:'mod', src:'Merck Manual, Sleep Foundation', calc:()=>({
+    lo:0.5, hi:5, lim:10, dose:1, sc:12, rng:'0,5–5 mg před spaním, max 10',
+    tip:'Standardní dávka není stanovena, používá se 0,5–5 mg zhruba hodinu před spaním. Nejmenší účinná dávka bývá nejlepší, víc než 10 mg se nedoporučuje. Ber ho jen podle potřeby, ne každý večer. Dávky nad 5 mg probírej s lékařem.'})},
+  {id:'probiotics', grp:'health', ico:'🦠', name:'Probiotika', u:'ks', ev:'nodose', src:'bez ověřené dávky', calc:nz(1, 'Dávka se liší podle kmene a přípravku. Řiď se obalem; při oslabené imunitě se poraď s lékařem.', 'kapsle podle obalu')},
+  {id:'psyllium', grp:'health', ico:'🌾', name:'Vláknina (psyllium)', u:'g', ev:'nodose', src:'bez ověřené dávky', calc:nz(5, 'Zvyšuj dávku postupně a pij k ní dost vody. Vlákninu z doplňku započítej k vláknině z jídla.')},
+  {id:'glucosamine', grp:'health', ico:'🦵', name:'Glukosamin / chondroitin', u:'mg', ev:'nodose', src:'bez ověřené dávky', calc:nz(500)},
+  {id:'msm', grp:'health', ico:'🧴', name:'MSM', u:'g', ev:'nodose', src:'bez ověřené dávky', calc:nz(1)},
+  {id:'ala', grp:'health', ico:'🧷', name:'Kyselina alfa-lipoová', u:'mg', ev:'nodose', src:'bez ověřené dávky', calc:nz(100)}
 ];
-function suppById(id){ return SUPP_LIST.find(s=>s.id===id); }
+function suppCustom(){ return Array.isArray(state.suppCustom) ? state.suppCustom : []; }
+function suppAll(){
+  return SUPP_LIST.concat(suppCustom().map(c=>({id:c.id, grp:'own', ico:'🧪', name:c.name, u:c.u, ev:'nodose', src:'vlastní látka', custom:true,
+    calc:()=>({nz:true, lo:0, hi:0, dose:c.dose, rng:'dávka podle obalu', tip:'Vlastní látka. Dávku si hlídáš sám podle obalu.'})})));
+}
+function suppById(id){ return suppAll().find(s=>s.id===id); }
 function suppSel(){ if(!Array.isArray(state.suppSel)) state.suppSel = []; return state.suppSel; }
 function suppGet(key, id){ const d = state.suppLog && state.suppLog[key]; return (d && d[id]) || 0; }
 function suppAdd(key, id, delta){
   if(!state.suppLog) state.suppLog = {};
   const day = state.suppLog[key] || (state.suppLog[key] = {});
-  const v = Math.round(((day[id]||0) + delta)*10)/10;
+  const v = Math.round(((day[id]||0) + delta)*100)/100;
   if(v <= 0) delete day[id]; else day[id] = v;
   if(!Object.keys(day).length) delete state.suppLog[key];
   saveState();
@@ -16010,6 +16118,7 @@ function suppAdd(key, id, delta){
 function suppStatus(c, v){
   if(!v) return {t:'dnes nic', col:'var(--muted)'};
   if(c.lim && v > c.lim) return {t:'nad bezpečným limitem ⚠️', col:'#ef4444'};
+  if(c.nz) return {t:'zapsáno', col:'var(--accent-light)'};
   if(v > c.hi) return {t:c.overTxt || 'nad pásmem', col:'#fbbf24'};
   if(v < c.lo) return {t:'pod pásmem', col:'#60a5fa'};
   return {t:'v pásmu ✓', col:'#34d399'};
@@ -16024,22 +16133,22 @@ function suppSectionHTML(key){
   }
   sel.forEach(s=>{
     const c = s.calc(P, key), v = suppGet(key, s.id), st = suppStatus(c, v);
-    const scale = Math.max(c.sc || 0, (c.lim || c.hi) * 1.3);
+    const scale = Math.max(c.sc || 0, (c.lim || c.hi || c.dose*6) * 1.3);
     const pc = x => Math.max(0, Math.min(100, x/scale*100));
     let dots = '';
-    for(let i=6;i>=0;i--) dots += '<span class="'+(suppGet(foodShift(key,-i), s.id) ? 'd1' : '')+'">'+(suppGet(foodShift(key,-i), s.id) ? '●' : '○')+'</span>';
-    h += '<div class="sp-row" data-sp="'+s.id+'">'
-      + '<div class="sp-top"><button type="button" class="sp-name" data-spinfo="'+s.id+'"><b>'+s.ico+' '+s.name+'</b><small>'+suppRngText(s, c)+' · klepni pro detail</small></button>'
-      + '<div class="sp-val"><b>'+suppFmt(v)+'</b><small>'+s.u+' dnes</small></div></div>'
-      + '<div class="sp-bar"><i class="sp-zone" style="left:'+pc(c.lo)+'%; width:'+Math.max(1.5, pc(c.hi)-pc(c.lo))+'%"></i>'
+    for(let i=6;i>=0;i--){ const on = suppGet(foodShift(key,-i), s.id); dots += '<span class="'+(on ? 'd1' : '')+'">'+(on ? '●' : '○')+'</span>'; }
+    h += '<div class="sp-row" data-sprow="'+homeEsc(s.id)+'">'
+      + '<div class="sp-top"><button type="button" class="sp-name" data-spinfo="'+homeEsc(s.id)+'"><b>'+s.ico+' '+homeEsc(s.name)+'</b><small>'+homeEsc(suppRngText(s, c))+' · klepni pro detail</small></button>'
+      + '<div class="sp-val"><b>'+suppFmt(v)+'</b><small>'+homeEsc(s.u)+' dnes</small></div></div>'
+      + '<div class="sp-bar">' + (c.nz ? '' : '<i class="sp-zone" style="left:'+pc(c.lo)+'%; width:'+Math.max(1.5, pc(c.hi)-pc(c.lo))+'%"></i>')
       + (v ? '<i class="sp-fill" style="width:'+Math.max(1.5, pc(v))+'%; background:'+st.col+'"></i>' : '')
       + (c.lim ? '<i class="sp-lim" style="left:calc('+pc(c.lim)+'% - 1px)"></i>' : '') + '</div>'
-      + '<div class="sp-btm"><button type="button" class="sp-m" data-spm="'+s.id+'" aria-label="Ubrat dávku">−</button>'
-      + '<button type="button" class="sp-p" data-spp="'+s.id+'">＋ '+suppFmt(c.dose)+' '+s.u+'</button>'
+      + '<div class="sp-btm"><button type="button" class="sp-m" data-spm="'+homeEsc(s.id)+'" aria-label="Ubrat dávku">−</button>'
+      + '<button type="button" class="sp-p" data-spp="'+homeEsc(s.id)+'">＋ '+suppFmt(c.dose)+' '+homeEsc(s.u)+'</button>'
       + '<div class="sp-meta"><span class="sp-st" style="color:'+st.col+'">'+st.t+'</span><span class="sp-dots" title="posledních 7 dní">'+dots+'</span></div></div></div>';
   });
   h += '<button type="button" class="sp-add" id="suppPick">'+(sel.length ? '✏️ Upravit seznam látek' : '＋ Vybrat látky, které beru')+'</button>';
-  h += '<p class="nb-note">Orientační doporučení podle ISSN a EFSA, nenahrazují radu lékaře. Při těhotenství, kojení, nemoci, užívání léků a do 18 let se poraď s lékařem. Zelené pásmo je doporučená dávka, červená čárka je horní bezpečná hranice.</p>';
+  h += '<p class="nb-note">Orientační doporučení podle ISSN, EFSA a NIH, nenahrazují radu lékaře. Při těhotenství, kojení, nemoci, užívání léků a do 18 let se poraď s lékařem. Zelené pásmo je doporučená dávka, červená čárka je horní bezpečná hranice. U látek označených „dávka dle obalu“ nemám ověřené doporučení, jen si hlídáš, co jsi vzal.</p>';
   return h;
 }
 function suppRender(){
@@ -16058,24 +16167,59 @@ function suppRender(){
 function suppInfo(id, key){
   const s = suppById(id); if(!s) return;
   const P = suppProf(), c = s.calc(P, key), ev = SUPP_EV[s.ev];
-  foodPanel('<h4>'+s.ico+' '+s.name+'</h4>'
-    + '<p class="sp-rng">'+suppRngText(s, c)+'</p>'
-    + '<p class="nb-note">'+c.tip+'</p>'
-    + '<p class="nb-note">Síla důkazů: <b style="color:'+ev[1]+'">'+ev[0]+'</b><br>Zdroj: '+s.src+'</p>'
-    + '<div class="rs-btns"><button type="button" id="spX" class="on">Zavřít</button></div>');
+  foodPanel('<h4>'+s.ico+' '+homeEsc(s.name)+'</h4>'
+    + '<p class="sp-rng">'+homeEsc(suppRngText(s, c))+'</p>'
+    + '<p class="nb-note">'+homeEsc(c.tip)+'</p>'
+    + '<p class="nb-note">Síla důkazů: <b style="color:'+ev[1]+'">'+ev[0]+'</b><br>Zdroj: '+homeEsc(s.src)+'</p>'
+    + '<div class="rs-btns">'+(s.custom ? '<button type="button" id="spDel">🗑 Smazat látku</button>' : '')+'<button type="button" id="spX" class="on">Zavřít</button></div>');
   document.getElementById('spX').addEventListener('click', closeFoodPanel);
+  const dl = document.getElementById('spDel');
+  if(dl) dl.addEventListener('click', ()=>{
+    state.suppCustom = suppCustom().filter(c=>c.id!==id);
+    state.suppSel = suppSel().filter(x=>x!==id);
+    if(state.suppLog) Object.keys(state.suppLog).forEach(k=>{ if(state.suppLog[k]) delete state.suppLog[k][id]; });
+    saveState(); closeFoodPanel(); suppRender();
+  });
 }
 function suppPick(){
-  const sel = suppSel();
-  foodPanel('<h4>💊 Co užíváš?</h4><p class="nb-note" style="margin:0 0 6px;">Klepni na látky, které bereš. Zobrazí se ti u každé doporučená dávka podle tvé váhy, výšky a pohlaví.</p>'
-    + '<div class="sp-pick">' + SUPP_LIST.map(s=>'<button type="button" class="sp-chip'+(sel.includes(s.id)?' on':'')+'" data-id="'+s.id+'"><span>'+s.ico+'</span><b>'+s.name+'</b><small style="color:'+SUPP_EV[s.ev][1]+'">'+SUPP_EV[s.ev][0]+'</small></button>').join('') + '</div>'
-    + '<div class="rs-btns"><button type="button" id="spOk" class="on">✔ Hotovo</button></div>');
-  document.querySelectorAll('#foodAddOverlay .sp-chip').forEach(b=>b.addEventListener('click', ()=>{
+  const sel = suppSel(), all = suppAll();
+  const chip = s => '<button type="button" class="sp-chip'+(sel.includes(s.id)?' on':'')+'" data-id="'+homeEsc(s.id)+'" data-n="'+homeEsc(s.name.toLowerCase())+'"><span>'+s.ico+'</span><b>'+homeEsc(s.name)+'</b><small style="color:'+SUPP_EV[s.ev][1]+'">'+SUPP_EV[s.ev][0]+'</small></button>';
+  const groups = SUPP_GRP.map(g=>{ const it = all.filter(s=>s.grp===g[0]); return it.length ? '<div class="sp-grp" data-g="'+g[0]+'">'+g[1]+'</div><div class="sp-pick" data-g="'+g[0]+'">'+it.map(chip).join('')+'</div>' : ''; }).join('');
+  foodPanel('<h4>💊 Co užíváš?</h4><p class="nb-note" style="margin:0 0 8px;">Klepni na látky, které bereš. U každé uvidíš doporučenou dávku podle své váhy, výšky a pohlaví. Pokud tvou látku nenajdeš, přidej si vlastní.</p>'
+    + '<input type="text" id="spQ" placeholder="🔎 Hledat látku" autocomplete="off">'
+    + '<div class="sp-scroll">' + groups + '</div>'
+    + '<button type="button" class="sp-add" id="spNew">＋ Přidat vlastní látku</button>'
+    + '<div class="rs-btns" style="margin-top:10px;"><button type="button" id="spOk" class="on">✔ Hotovo</button></div>');
+  const ov = document.getElementById('foodAddOverlay');
+  ov.querySelectorAll('.sp-chip').forEach(b=>b.addEventListener('click', ()=>{
     const list = suppSel(), id = b.dataset.id, i = list.indexOf(id);
     if(i>=0) list.splice(i,1); else list.push(id);
     b.classList.toggle('on', i<0); saveState();
   }));
+  document.getElementById('spQ').addEventListener('input', e=>{
+    const q = e.target.value.trim().toLowerCase();
+    ov.querySelectorAll('.sp-chip').forEach(b=>{ b.style.display = (!q || b.dataset.n.indexOf(q)>=0) ? '' : 'none'; });
+    ov.querySelectorAll('.sp-pick').forEach(p=>{ const any = [...p.children].some(b=>b.style.display!=='none'); p.style.display = any ? '' : 'none'; const gh = ov.querySelector('.sp-grp[data-g="'+p.dataset.g+'"]'); if(gh) gh.style.display = any ? '' : 'none'; });
+  });
+  document.getElementById('spNew').addEventListener('click', suppNew);
   document.getElementById('spOk').addEventListener('click', ()=>{ closeFoodPanel(); suppRender(); });
+}
+function suppNew(){
+  foodPanel('<h4>🧪 Vlastní látka</h4><p class="nb-note" style="margin:0 0 6px;">Pro látku, která není v seznamu. Doporučení k ní neznám, jen si zapisuješ, kolik jsi vzal.</p>'
+    + '<label for="spcName">Název</label><input type="text" id="spcName" maxlength="40" placeholder="např. Kreatin HCl">'
+    + '<label for="spcUnit">Jednotka</label><select id="spcUnit" style="width:100%; padding:11px; border-radius:10px; border:1px solid var(--line); background:rgba(0,0,0,0.3); color:var(--text); font-family:inherit; font-size:15px;"><option>g</option><option>mg</option><option>µg</option><option>ml</option><option>ks</option></select>'
+    + '<label for="spcDose">Jedna dávka (po kolika se přičítá)</label><input type="number" id="spcDose" min="0.1" step="any" value="1" style="width:100%; padding:11px 12px; border-radius:10px; border:1px solid var(--line); background:rgba(0,0,0,0.3); color:var(--text); font-family:inherit; font-size:15.7px; box-sizing:border-box;">'
+    + '<div class="rs-btns" style="margin-top:14px;"><button type="button" id="spcBack">Zpět</button><button type="button" id="spcOk" class="on">✔ Přidat</button></div>');
+  document.getElementById('spcBack').addEventListener('click', suppPick);
+  document.getElementById('spcOk').addEventListener('click', ()=>{
+    const name = document.getElementById('spcName').value.trim().slice(0,40);
+    const dose = parseFloat(String(document.getElementById('spcDose').value).replace(',','.'));
+    if(!name){ showToast('Napiš název látky'); return; }
+    if(!(dose>0)){ showToast('Dávka musí být větší než 0'); return; }
+    const id = 'c' + Date.now().toString(36);
+    state.suppCustom = suppCustom().concat([{id:id, name:name, u:document.getElementById('spcUnit').value, dose:Math.round(dose*100)/100}]);
+    suppSel().push(id); saveState(); suppPick();
+  });
 }
 
 // --- deník ---
@@ -18013,7 +18157,7 @@ function bkRestoreState(o, label){
 }
 document.getElementById('aiSetBtn').addEventListener('click', openAiSetup);
 // reset profilu: vynuluje pokrok, nastavení a plán nechá; stav před resetem se uloží stranou
-const RESET_KEEP = ['noSides','noDiffAsk','onboardingDone','onboardingVer','theme','glass','fontScale','sfxMuted','musicMuted','sessAuto','reminder','notifAsked','premium','customCut','customAccent','customBgPhoto','exLang','exAlias','homeProfile','myRecipes','myFoods','favorites','favoriteExercises','shopping','foodGoal','schedule','dmTargets','dmTargetsManual','pendingNick','cloudBkAt','fdTgOpen','suppSel'];
+const RESET_KEEP = ['noSides','noDiffAsk','onboardingDone','onboardingVer','theme','glass','fontScale','sfxMuted','musicMuted','sessAuto','reminder','notifAsked','premium','customCut','customAccent','customBgPhoto','exLang','exAlias','homeProfile','myRecipes','myFoods','favorites','favoriteExercises','shopping','foodGoal','schedule','dmTargets','dmTargetsManual','pendingNick','cloudBkAt','fdTgOpen','suppSel','suppCustom'];
 function resetProfileNow(){
   const old = state;
   const fresh = {xp:0, favorites:[], shopping:[], missionsDate:'', missions:[], cooked:[]};
