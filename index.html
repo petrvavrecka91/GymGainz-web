@@ -1962,6 +1962,7 @@
   .wo-top-tabs button{flex:1; border:1.5px solid var(--line); background:rgba(0,0,0,0.3); color:var(--muted); border-radius:999px; padding:10px 8px; cursor:pointer; font-family:'Oxanium',sans-serif; font-weight:700; font-size:14.6px;}
   .wo-top-tabs button.on{border-color:var(--accent); color:var(--accent); background:rgba(var(--accent-rgb),calc(0.14 * var(--gt)));}
   .wo-pick-hint{font-size:13.3px; color:var(--muted); margin:0 0 8px;}
+  .wo-ex, .sess-card.pending{-webkit-user-select:none; user-select:none; -webkit-touch-callout:none;}
   .wo-grip{display:inline-flex; align-items:center; justify-content:center; width:30px; height:26px; border:1px solid rgba(255,255,255,0.28); border-radius:6px; background:rgba(0,0,0,max(0.28, calc(var(--gs) * 0.9))); color:var(--text); font-size:18.2px; line-height:1; cursor:grab; touch-action:none; user-select:none; -webkit-user-select:none;}
   .wo-grip:active{cursor:grabbing;}
   .wex-name::before{content:attr(data-pos) '. '; color:var(--muted); font-family:'Space Mono',monospace; font-size:0.85em;}
@@ -3037,7 +3038,7 @@
       <p id="paywallReason">Odemkni si všechny recepty a funkce appky.</p>
     </div>
     <ul class="paywall-perks">
-      <li><span class="pi">🍳</span> Neomezený přístup ke všem 150 receptům</li>
+      <li><span class="pi">🍳</span> Neomezený přístup ke všem receptům</li>
       <li><span class="pi">🎰</span> Neomezené točení ruletou i výzvami</li>
       <li><span class="pi">➕</span> Přidávání vlastních receptů</li>
       <li><span class="pi">🌍</span> Publikování receptů pro komunitu</li>
@@ -3143,7 +3144,7 @@
     <div class="home-bottom-controls">
     <button id="exitAppBtn" class="home-bottom-btn home-bottom-btn-exit" style="display:none;">🚪 Exit</button>
   </div>
-  <div style="text-align:center; font-family:'Space Mono',monospace; font-size:13px; color:var(--muted); opacity:0.7; padding:0 0 18px;">build V31j · 2026-12-18</div>
+  <div style="text-align:center; font-family:'Space Mono',monospace; font-size:13px; color:var(--muted); opacity:0.7; padding:0 0 18px;">build V31l · 2026-12-18</div>
 </div>
 
 <nav class="bottom-nav" id="bottomNav">
@@ -4169,6 +4170,8 @@ const HOME_NEW_EXERCISES = [
   ['Kliky s odporovou gumou','chest',2,'LOOP','w'],
   ['Kliky na klikových úchopech','chest',2,'GRIPS',''],
   ['Kliky na TRX','chest',2,'TRX','s'],
+  ['Rozpažení na TRX','chest',2,'TRX','s'],
+  ['Kliky s nohama v TRX','chest',3,'TRX','ws'],
   ['Kliky na kruzích','chest',3,'rings','sw'],
   ['Archer kliky','chest',3,'','ws'],
   ['Explozivní kliky','chest',3,'','wsj'],
@@ -4183,6 +4186,12 @@ const HOME_NEW_EXERCISES = [
   ['Negativní shyby','back',1,'BAR','eh'],
   ['Shyby s gumou (asistované)','back',1,'BAR+LOOP','eh'],
   ['Přítahy na TRX','back',1,'TRX',''],
+  ['Vysoké přítahy na TRX (high row)','back',1,'TRX',''],
+  ['Jednoruční přítah na TRX','back',2,'TRX',''],
+  ['Přítahy na TRX podhmatem','back',2,'TRX','e'],
+  ['Face pull na TRX','shoulders',1,'TRX',''],
+  ['Y-T-W na TRX','shoulders',2,'TRX','s'],
+  ['Pike tlak ramen na TRX','shoulders',3,'TRX','sw'],
   ['Přítahy na kruzích','back',2,'rings','e'],
   ['Přítah s odporovou gumou vsedě','back',1,'BANDS',''],
   ['Stahování gumy shora (z hrazdy)','back',1,'BAR+LOOP',''],
@@ -4202,6 +4211,7 @@ const HOME_NEW_EXERCISES = [
   ['Australský chin-up pod stolem','biceps',1,'table','e'],
   ['Curl s odporovou gumou','biceps',1,'BANDS',''],
   ['Curl na TRX','biceps',1,'TRX','e'],
+  ['Curl na TRX jednoručně','biceps',2,'TRX','e'],
   ['Curl s kettlebellem','biceps',1,'KB',''],
   ['Barbell Curl','biceps',1,'BB',''],
   // TRICEPS
@@ -4213,6 +4223,7 @@ const HOME_NEW_EXERCISES = [
   ['Pushdown s odporovou gumou','triceps',1,'BANDS',''],
   ['Triceps extenze s gumou nad hlavou','triceps',1,'BANDS','s'],
   ['Triceps extenze na TRX','triceps',2,'TRX','e'],
+  ['Dipy na TRX','triceps',3,'TRX','se'],
   // NOHY – dřep (kvadriceps)
   ['Dřepy s vlastní vahou','quads',1,'','k'],
   ['Dřep s pauzou dole','quads',1,'','k'],
@@ -4222,6 +4233,11 @@ const HOME_NEW_EXERCISES = [
   ['Bulharský dřep (vlastní váha)','quads',2,'SUPPORT','k'],
   ['Dřep s odporovou gumou','quads',1,'LOOP','k'],
   ['Dřep na TRX (asistovaný)','quads',1,'TRX','k'],
+  ['Bulharský dřep s nohou v TRX','quads',2,'TRX','k'],
+  ['Výpad vzad s nohou v TRX','quads',2,'TRX','k'],
+  ['Pistol dřep na TRX (asistovaný)','quads',3,'TRX','k'],
+  ['Můstek s patami v TRX','glutes',2,'TRX',''],
+  ['Jednonohý můstek s patou v TRX','glutes',3,'TRX',''],
   ['Dřep se zátěžovou vestou','quads',2,'VEST','k'],
   ['Pomalé dřepy (3-1-3)','quads',2,'','k'],
   ['Cossack dřepy','quads',2,'','k'],
@@ -4241,6 +4257,7 @@ const HOME_NEW_EXERCISES = [
   ['Mrtvý tah s odporovou gumou','hamstrings',1,'LOOP','b'],
   ['Zakopávání na gymballu','hamstrings',2,'ball',''],
   ['Zakopávání na TRX','hamstrings',2,'TRX',''],
+  ['Jednonohý rumunský mrtvý tah na TRX','hamstrings',2,'TRX',''],
   ['Kettlebell swing','hamstrings',2,'KB','b'],
   ['Trap bar mrtvý tah','hamstrings',2,'trap','b'],
   // LÝTKA
@@ -4269,6 +4286,11 @@ const HOME_NEW_EXERCISES = [
   ['V-up','core',2,'','b'],
   ['Pallof press s gumou','core',2,'BANDS',''],
   ['Plank na TRX (body saw)','core',3,'TRX','s'],
+  ['Skládačka nohou na TRX (knee tuck)','core',2,'TRX','sw'],
+  ['Pike na TRX','core',3,'TRX','sw'],
+  ['Horolezci s nohama v TRX','core',2,'TRX','sw'],
+  ['Boční plank na TRX','core',2,'TRX','s','time'],
+  ['Rotace trupu na TRX','core',2,'TRX','s'],
   ['Ruský twist se závažím','core',2,'DB|KB|plates|MEDBALL',''],
   ['Nošení závaží (farmer walk)','core',1,'DB|KB','','time'],
   ['Kolečko na břicho na kolenou','core',1,'abw','sb'],
@@ -7401,10 +7423,10 @@ function woQuickPanelHTML(e){
   </div>`;
 }
 const QH_TEXTS = {
-  train:['<b>Klepni na název cviku</b> – ukáže tip a odkaz na video.','<b>↕</b> – chyť a přetáhni cvik na jiné místo.','<b>⋯</b> – upravit série a pauzu, vyměnit cvik, oblíbené, odebrat.','<b>Upravit trénink</b> – kalendář, úprava cviků a plán.','<b>START TRÉNINK</b> – spustí zápis sérií; „Jen odškrtnout den“ označí den bez zápisu.'],
+  train:['<b>Klepni na název cviku</b> – ukáže tip a odkaz na video.','<b>Podrž cvik</b> (zhruba čtvrt vteřiny) a přetáhni ho kamkoli – chytit jde za celou kartu.','<b>⋯</b> – upravit série a pauzu, vyměnit cvik, oblíbené, odebrat.','<b>Upravit trénink</b> – kalendář, úprava cviků a plán.','<b>START TRÉNINK</b> – spustí zápis sérií; „Jen odškrtnout den“ označí den bez zápisu.'],
   hub:['<b>Kalendář</b> – rozvrh na dny v měsíci, práce s dny a <b>úprava názvu dne</b>.','<b>Úprava cviků</b> – hromadné i jednotlivé úpravy cviků.','<b>Plán</b> – změna nebo přegenerování celého plánu.','Změny se ukládají při odchodu – appka se zeptá, jestli je chceš nechat.'],
   cal:['<b>Kalendář</b> – klepneš na datum, vybereš trénink (nebo volno) a potvrdíš. „Rozvrhnout automaticky“ naplánuje víc týdnů najednou.','<b>Název dne</b> – přejmenuj třeba na Vrch, Spodek nebo Ruce.','<b>Duplikovat den</b> – vytvoří kopii dne na konci týdne.','<b>Kopírovat / vložit cviky</b> – přenese cviky z jednoho dne do druhého.','<b>Nový den</b> – přidá prázdný den (max. 7 dnů v týdnu).','<b>Smazat den</b> – odstraní den i jeho cviky; zápisy v Sešitu zůstanou.'],
-  ex:['<b>Všechny cviky najednou</b> – nastav série, opakování nebo pauzu pro celý den (nebo všechny dny).','<b>Seznam</b> – klepni na název cviku a vyjede úprava: název, typ, série, opakování, pauza.','<b>↕</b> – chyť a přetáhni cvik na jiné místo.','<b>Vyměnit / odebrat</b> – najdeš v rozbalené úpravě cviku.'],
+  ex:['<b>Všechny cviky najednou</b> – nastav série, opakování nebo pauzu pro celý den (nebo všechny dny).','<b>Seznam</b> – klepni na název cviku a vyjede úprava: název, typ, série, opakování, pauza.','<b>Podrž cvik</b> a přetáhni ho kamkoli – chytit jde za celou kartu.','<b>Vyměnit / odebrat</b> – najdeš v rozbalené úpravě cviku.'],
   plan:['<b>Změnit plán</b> – vyber jiný hotový plán, domácí trénink nebo si ho poskládej sám.','<b>Přegenerovat cviky</b> – vygeneruje novou sadu cviků pro stejný plán (přepíše aktuální).'],
   sess:['<b>Váha a opakování</b> – vyplň a potvrď ✅ HOTOVO; po sérii se spustí pauza.','<b>＋ Více</b> – RIR (rezerva do selhání), poznámka, typ série (rozcvička, drop, selhání) a střídání stran.','<b>＋ Přidat sérii / ⏭ Přeskočit sérii</b> – změní počet sérií u cviku.','<b>🔁 Jiný cvik / ⏩ Přeskočit cvik</b> – vyměnění nebo vynechání cviku.','<b>↕</b> – nehotové cviky můžeš přetáhnout; přetažení nad rozdělaný cvik ho nahradí.','<b>—</b> – tlačítko vpravo nahoře minimalizuje trénink, ✕ ho ukončí.'],
   nbcal:['<b>Klepni na den</b> – vybereš trénink nebo volno a potvrdíš.','<b>Rozvrhnout automaticky</b> – naplánuje víc týdnů podle dnů, které zvolíš.','<b>Barva dne</b> – čím víc zápisů, tím výraznější; „D1/D2…“ je naplánovaný trénink.'],
@@ -7484,7 +7506,6 @@ function renderWorkoutStep3(){
         <span class="wex-name" data-pos="${i+1}">${homeEsc(exDisp(e.name))}</span>
         <div class="wo-ex-actions">
           <span class="wex-muscle">${e.muscle} · <b>${woSchemeStr(e)}</b></span>
-          <span class="wo-grip" data-idx="${i}" title="Chyť a přesuň na jiné místo" role="button" aria-label="Přesunout cvik">↕</span>
           <button class="wo-more ${woMenuIdx===i?'on':''}" data-more="${i}" title="Další možnosti" aria-label="Další možnosti"><span class="dots3"><i></i><i></i><i></i></span></button>
         </div>
       </div>
@@ -7506,7 +7527,6 @@ function renderWorkoutStep3(){
     return `<div class="wo-ex wo-ex-c ${open?'open':''}" data-idx="${i}">
       <div class="wo-ex-toprow">
         <button class="wo-ex-toggle" data-exopen="${i}"><span class="wex-name" data-pos="${i+1}">${homeEsc(exDisp(e.name))}</span><span class="wo-chev">${open?'▴':'▾'}</span></button>
-        <div class="wo-ex-actions"><span class="wo-grip" data-idx="${i}" title="Chyť a přesuň na jiné místo" role="button" aria-label="Přesunout cvik">↕</span></div>
       </div>
       ${open ? `<div class="wo-ex-editbox">
       <div style="margin-bottom:8px;">
@@ -7631,10 +7651,9 @@ function renderWorkoutStep3(){
   document.querySelectorAll('[data-hub]').forEach(b=>b.addEventListener('click', ()=>{ woEditSub = b.dataset.hub; woEditOpen = null; woQuickIdx = null; woPopNext = true; renderWorkoutStep3(); try{ document.getElementById('workoutOverlay').scrollTo(0,0); }catch(e){} }));
   document.querySelectorAll('[data-exopen]').forEach(b=>b.addEventListener('click', ()=>{ const i = +b.dataset.exopen; woApplyEdits(day); saveState(); woEditOpen = (woEditOpen===i) ? null : i; renderWorkoutStep3(); }));
   // přesouvání cviků tažením za úchyt ⠿ (dotyk i myš)
-  document.querySelectorAll('.wo-grip').forEach(g=>{
-    g.addEventListener('pointerdown', ev=>{
-      ev.preventDefault();
-      const card = g.closest('.wo-ex'); if(!card) return;
+  document.querySelectorAll('#woContent .wo-ex').forEach(g=>{
+    dragOnHold(g, ev=>{
+      const card = g;
       if(woEditMode) woApplyEdits(day);
       const cards = [...document.querySelectorAll('#woContent .wo-ex')];
       const from = cards.indexOf(card); if(from < 0) return;
@@ -7852,7 +7871,7 @@ function renderWorkoutStep3(){
   document.querySelectorAll('.wo-ex').forEach(el=>{
     const topEl = el.querySelector('.wo-ex-top'); if(!topEl) return;
     topEl.addEventListener('click', (e)=>{
-      if(e.target.closest('button, .wo-grip')) return;
+      if(e.target.closest('button')) return;
       const idx = el.dataset.idx;
       const wd = document.getElementById('wed-'+idx); if(wd){ const was = wd.classList.contains('open'); document.querySelectorAll('.wo-ex-detail.open').forEach(x=>x.classList.remove('open')); if(!was) wd.classList.add('open'); }
     });
@@ -8722,7 +8741,6 @@ function renderSessList(el){
     const showBody = (st==='current' && ph!=='overview');
     return `<div class="sess-card ${st}" data-i="${i}">
       <div class="sc-head">
-        ${editable ? `<span class="sess-grip" data-i="${i}" title="Chyť a přesuň" role="button" aria-label="Přesunout cvik">↕</span>` : ''}
         <span class="sc-num">${i+1}</span>
         <div class="sc-main">
           <div class="sc-name">${st==='current' ? `<a href="${youtubeSearchUrl(exDisp(e.name), state.sex)}" target="_blank" rel="noopener" style="color:inherit;text-decoration:none;">${homeEsc(exDisp(e.name))} <span class="yticon">▶️</span></a>` : homeEsc(exDisp(e.name))}</div>
@@ -8848,12 +8866,38 @@ function sessAskSaveThen(next){
     });
   } else next();
 }
-// přesouvání nehotových cviků tažením za ⠿ (dotyk i myš)
+// přetahování cviků: podrž kartu cca čtvrt vteřiny a přetáhni kamkoli (krátké tapnutí a rolování fungují jako dřív)
+function dragOnHold(card, start){
+  let t = null, sx = 0, sy = 0, ly = 0, pid = null;
+  const cancel = ()=>{ if(t){ clearTimeout(t); t = null; } };
+  card.addEventListener('contextmenu', e=>e.preventDefault());
+  card.addEventListener('pointerdown', ev=>{
+    if(ev.pointerType==='mouse' && ev.button!==0) return;
+    if(ev.target.closest('input, select, textarea, .wo-more, [data-more], .wo-ex-editbox, .bubble-select, .sc-body')) return;
+    sx = ev.clientX; sy = ev.clientY; ly = ev.clientY; pid = ev.pointerId; cancel();
+    t = setTimeout(()=>{
+      t = null;
+      try{ if(navigator.vibrate) navigator.vibrate(18); }catch(e){}
+      const lock = e=>{ if(e.cancelable) e.preventDefault(); };   // během tažení se stránka nerolluje
+      document.addEventListener('touchmove', lock, {passive:false});
+      const done = ()=>{
+        document.removeEventListener('touchmove', lock);
+        window.removeEventListener('pointerup', done, true); window.removeEventListener('pointercancel', done, true);
+        const sup = e=>{ e.stopPropagation(); e.preventDefault(); };   // po puštění se nespustí klik na tlačítko pod prstem
+        window.addEventListener('click', sup, true); setTimeout(()=>window.removeEventListener('click', sup, true), 350);
+      };
+      window.addEventListener('pointerup', done, true); window.addEventListener('pointercancel', done, true);
+      start({clientY: ly, pointerId: pid});
+    }, 260);
+  });
+  card.addEventListener('pointermove', ev=>{ ly = ev.clientY; if(t && Math.hypot(ev.clientX-sx, ev.clientY-sy) > 9) cancel(); });
+  ['pointerup','pointercancel','pointerleave'].forEach(n=>card.addEventListener(n, ()=>cancel()));
+}
+// přesouvání nehotových cviků: podržet kartu a táhnout (dotyk i myš)
 function sessAttachDrag(){
-  document.querySelectorAll('#sessList .sess-grip').forEach(g=>{
-    g.addEventListener('pointerdown', ev=>{
-      ev.preventDefault();
-      const card = g.closest('.sess-card'); if(!card) return;
+  document.querySelectorAll('#sessList .sess-card.pending').forEach(g=>{
+    dragOnHold(g, ev=>{
+      const card = g;
       const all = [...document.querySelectorAll('#sessList .sess-card')];
       const pend = all.filter(c=>c.classList.contains('pending'));
       const live = sessLive();
@@ -10126,7 +10170,7 @@ document.getElementById('addRecToggle').addEventListener('click', ()=>{
 // ===== PAYWALL: overlay logika =====
 function openPaywall(reason){
   const reasons = {
-    'recepty': 'Vyzkoušel/a jsi 5 receptů zdarma z každé kategorie. Odemkni si zbylých 145+ receptů!',
+    'recepty': 'Vyzkoušel/a jsi 5 receptů zdarma z každé kategorie. Odemkni si všechny recepty!',
     'ruleta': 'Využil/a jsi 3 zdarma zatočení ruletou. Odemkni si neomezené losování!',
     'vlastní recepty': 'Přidávání a publikování vlastních receptů je Premium funkce.',
     'vlastní plán': 'Vlastní plán a tvorba tréninku od nuly jsou součástí VIP.',
