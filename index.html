@@ -3192,7 +3192,7 @@
     <div class="home-bottom-controls">
     <button id="exitAppBtn" class="home-bottom-btn home-bottom-btn-exit" style="display:none;">🚪 Exit</button>
   </div>
-  <div style="text-align:center; font-family:'Space Mono',monospace; font-size:13px; color:var(--muted); opacity:0.7; padding:0 0 18px;">build V31p · 2026-12-18</div>
+  <div style="text-align:center; font-family:'Space Mono',monospace; font-size:13px; color:var(--muted); opacity:0.7; padding:0 0 18px;">build V31q · 2026-12-21</div>
 </div>
 
 <nav class="bottom-nav" id="bottomNav">
@@ -7472,10 +7472,10 @@ function woQuickPanelHTML(e){
   </div>`;
 }
 const QH_TEXTS = {
-  train:['<b>Klepni na název cviku</b> – ukáže tip a odkaz na video.','<b>Podrž cvik</b> (zhruba čtvrt vteřiny) a přetáhni ho kamkoli – chytit jde za celou kartu.','<b>⋯</b> – upravit série a pauzu, vyměnit cvik, oblíbené, odebrat.','<b>Upravit trénink</b> – kalendář, úprava cviků a plán.','<b>START TRÉNINK</b> – spustí zápis sérií; „Jen odškrtnout den“ označí den bez zápisu.'],
+  train:['<b>Klepni na název cviku</b> – ukáže tip a odkaz na video.','<b>↕</b> – chyť úchyt a přetáhni cvik na jiné místo. Jde to i podržením celé karty (zhruba čtvrt vteřiny).','<b>⋯</b> – upravit série a pauzu, vyměnit cvik, oblíbené, odebrat.','<b>Upravit trénink</b> – kalendář, úprava cviků a plán.','<b>START TRÉNINK</b> – spustí zápis sérií; „Jen odškrtnout den“ označí den bez zápisu.'],
   hub:['<b>Kalendář</b> – rozvrh na dny v měsíci, práce s dny a <b>úprava názvu dne</b>.','<b>Úprava cviků</b> – hromadné i jednotlivé úpravy cviků.','<b>Plán</b> – změna nebo přegenerování celého plánu.','Změny se ukládají při odchodu – appka se zeptá, jestli je chceš nechat.'],
   cal:['<b>Kalendář</b> – klepneš na datum, vybereš trénink (nebo volno) a potvrdíš. „Rozvrhnout automaticky“ naplánuje víc týdnů najednou.','<b>Název dne</b> – přejmenuj třeba na Vrch, Spodek nebo Ruce.','<b>Duplikovat den</b> – vytvoří kopii dne na konci týdne.','<b>Kopírovat / vložit cviky</b> – přenese cviky z jednoho dne do druhého.','<b>Nový den</b> – přidá prázdný den (max. 7 dnů v týdnu).','<b>Smazat den</b> – odstraní den i jeho cviky; zápisy v Sešitu zůstanou.'],
-  ex:['<b>Všechny cviky najednou</b> – nastav série, opakování nebo pauzu pro celý den (nebo všechny dny).','<b>Seznam</b> – klepni na název cviku a vyjede úprava: název, typ, série, opakování, pauza.','<b>Podrž cvik</b> a přetáhni ho kamkoli – chytit jde za celou kartu.','<b>Vyměnit / odebrat</b> – najdeš v rozbalené úpravě cviku.'],
+  ex:['<b>Všechny cviky najednou</b> – nastav série, opakování nebo pauzu pro celý den (nebo všechny dny).','<b>Seznam</b> – klepni na název cviku a vyjede úprava: název, typ, série, opakování, pauza.','<b>↕</b> – chyť úchyt a přetáhni cvik na jiné místo. Jde to i podržením celé karty.','<b>Vyměnit / odebrat</b> – najdeš v rozbalené úpravě cviku.'],
   plan:['<b>Změnit plán</b> – vyber jiný hotový plán, domácí trénink nebo si ho poskládej sám.','<b>Přegenerovat cviky</b> – vygeneruje novou sadu cviků pro stejný plán (přepíše aktuální).'],
   sess:['<b>Váha a opakování</b> – vyplň a potvrď ✅ HOTOVO; po sérii se spustí pauza.','<b>＋ Více</b> – RIR (rezerva do selhání), poznámka, typ série (rozcvička, drop, selhání) a střídání stran.','<b>＋ Přidat sérii / ⏭ Přeskočit sérii</b> – změní počet sérií u cviku.','<b>🔁 Jiný cvik / ⏩ Přeskočit cvik</b> – vyměnění nebo vynechání cviku.','<b>↕</b> – nehotové cviky můžeš přetáhnout; přetažení nad rozdělaný cvik ho nahradí.','<b>—</b> – tlačítko vpravo nahoře minimalizuje trénink, ✕ ho ukončí.'],
   nbcal:['<b>Klepni na den</b> – vybereš trénink nebo volno a potvrdíš.','<b>Rozvrhnout automaticky</b> – naplánuje víc týdnů podle dnů, které zvolíš.','<b>Barva dne</b> – čím víc zápisů, tím výraznější; „D1/D2…“ je naplánovaný trénink.'],
@@ -7555,6 +7555,7 @@ function renderWorkoutStep3(){
         <span class="wex-name" data-pos="${i+1}">${homeEsc(exDisp(e.name))}</span>
         <div class="wo-ex-actions">
           <span class="wex-muscle">${e.muscle} · <b>${woSchemeStr(e)}</b></span>
+          <span class="wo-grip" data-idx="${i}" title="Chyť a přesuň na jiné místo" role="button" aria-label="Přesunout cvik">↕</span>
           <button class="wo-more ${woMenuIdx===i?'on':''}" data-more="${i}" title="Další možnosti" aria-label="Další možnosti"><span class="dots3"><i></i><i></i><i></i></span></button>
         </div>
       </div>
@@ -7576,6 +7577,7 @@ function renderWorkoutStep3(){
     return `<div class="wo-ex wo-ex-c ${open?'open':''}" data-idx="${i}">
       <div class="wo-ex-toprow">
         <button class="wo-ex-toggle" data-exopen="${i}"><span class="wex-name" data-pos="${i+1}">${homeEsc(exDisp(e.name))}</span><span class="wo-chev">${open?'▴':'▾'}</span></button>
+        <div class="wo-ex-actions"><span class="wo-grip" data-idx="${i}" title="Chyť a přesuň na jiné místo" role="button" aria-label="Přesunout cvik">↕</span></div>
       </div>
       ${open ? `<div class="wo-ex-editbox">
       <div style="margin-bottom:8px;">
@@ -7920,7 +7922,7 @@ function renderWorkoutStep3(){
   document.querySelectorAll('.wo-ex').forEach(el=>{
     const topEl = el.querySelector('.wo-ex-top'); if(!topEl) return;
     topEl.addEventListener('click', (e)=>{
-      if(e.target.closest('button')) return;
+      if(e.target.closest('button, .wo-grip')) return;
       const idx = el.dataset.idx;
       const wd = document.getElementById('wed-'+idx); if(wd){ const was = wd.classList.contains('open'); document.querySelectorAll('.wo-ex-detail.open').forEach(x=>x.classList.remove('open')); if(!was) wd.classList.add('open'); }
     });
@@ -8795,6 +8797,7 @@ function renderSessList(el){
     const showBody = (st==='current' && ph!=='overview');
     return `<div class="sess-card ${st}" data-i="${i}">
       <div class="sc-head">
+        ${editable ? `<span class="sess-grip" data-i="${i}" title="Chyť a přesuň" role="button" aria-label="Přesunout cvik">↕</span>` : ''}
         <span class="sc-num">${i+1}</span>
         <div class="sc-main">
           <div class="sc-name">${st==='current' ? `<a href="${youtubeSearchUrl(exDisp(e.name), state.sex)}" target="_blank" rel="noopener" style="color:inherit;text-decoration:none;">${homeEsc(exDisp(e.name))} <span class="yticon">▶️</span></a>` : homeEsc(exDisp(e.name))}</div>
@@ -8963,29 +8966,34 @@ function woReorderOpen(day){
     showUndo('🔀 Pořadí cviků změněno', ()=>{ day.exercises = before; saveState(); renderWorkoutStep3(); });
   });
 }
-// přetahování cviků: podrž kartu cca čtvrt vteřiny a přetáhni kamkoli (krátké tapnutí a rolování fungují jako dřív)
+// přetahování cviků: chyť úchyt ↕ (táhne se hned), nebo podrž kartu cca čtvrt vteřiny a přetáhni kamkoli (krátké tapnutí a rolování fungují jako dřív)
 function dragOnHold(card, start){
   let t = null, sx = 0, sy = 0, ly = 0, pid = null;
   const cancel = ()=>{ if(t){ clearTimeout(t); t = null; } };
+  const begin = (y, id)=>{
+    try{ if(navigator.vibrate) navigator.vibrate(18); }catch(e){}
+    const lock = e=>{ if(e.cancelable) e.preventDefault(); };   // během tažení se stránka nerolluje
+    document.addEventListener('touchmove', lock, {passive:false});
+    const done = ()=>{
+      document.removeEventListener('touchmove', lock);
+      window.removeEventListener('pointerup', done, true); window.removeEventListener('pointercancel', done, true);
+      const sup = e=>{ e.stopPropagation(); e.preventDefault(); };   // po puštění se nespustí klik na tlačítko pod prstem
+      window.addEventListener('click', sup, true); setTimeout(()=>window.removeEventListener('click', sup, true), 350);
+    };
+    window.addEventListener('pointerup', done, true); window.addEventListener('pointercancel', done, true);
+    start({clientY: y, pointerId: id});
+  };
   card.addEventListener('contextmenu', e=>e.preventDefault());
+  card.querySelectorAll('.wo-grip, .sess-grip').forEach(h=>h.addEventListener('pointerdown', ev=>{
+    if(ev.pointerType==='mouse' && ev.button!==0) return;
+    ev.preventDefault(); ev.stopPropagation(); cancel();
+    begin(ev.clientY, ev.pointerId);
+  }));
   card.addEventListener('pointerdown', ev=>{
     if(ev.pointerType==='mouse' && ev.button!==0) return;
-    if(ev.target.closest('input, select, textarea, .wo-more, [data-more], .wo-ex-editbox, .bubble-select, .sc-body')) return;
+    if(ev.target.closest('input, select, textarea, .wo-more, [data-more], .wo-ex-editbox, .bubble-select, .sc-body, .wo-grip, .sess-grip')) return;
     sx = ev.clientX; sy = ev.clientY; ly = ev.clientY; pid = ev.pointerId; cancel();
-    t = setTimeout(()=>{
-      t = null;
-      try{ if(navigator.vibrate) navigator.vibrate(18); }catch(e){}
-      const lock = e=>{ if(e.cancelable) e.preventDefault(); };   // během tažení se stránka nerolluje
-      document.addEventListener('touchmove', lock, {passive:false});
-      const done = ()=>{
-        document.removeEventListener('touchmove', lock);
-        window.removeEventListener('pointerup', done, true); window.removeEventListener('pointercancel', done, true);
-        const sup = e=>{ e.stopPropagation(); e.preventDefault(); };   // po puštění se nespustí klik na tlačítko pod prstem
-        window.addEventListener('click', sup, true); setTimeout(()=>window.removeEventListener('click', sup, true), 350);
-      };
-      window.addEventListener('pointerup', done, true); window.addEventListener('pointercancel', done, true);
-      start({clientY: ly, pointerId: pid});
-    }, 260);
+    t = setTimeout(()=>{ t = null; begin(ly, pid); }, 260);
   });
   card.addEventListener('pointermove', ev=>{ ly = ev.clientY; if(t && Math.hypot(ev.clientX-sx, ev.clientY-sy) > 9) cancel(); });
   ['pointerup','pointercancel','pointerleave'].forEach(n=>card.addEventListener(n, ()=>cancel()));
