@@ -1,0 +1,14 @@
+Lokální kopie knihoven (dřív se načítaly z CDN bez kontroly integrity). Zdroj: npm registry.
+@supabase/supabase-js 2.121.0  -> supabase.js (dist/umd)
+@zxing/library 0.21.3          -> zxing.min.js (umd/index.min.js)
+tesseract.js 5.1.1             -> tesseract/tesseract.min.js, tesseract/worker.min.js
+tesseract.js-core 5.1.1        -> tesseract/tesseract-core-lstm.wasm.js, tesseract-core-simd-lstm.wasm.js
+Aktualizace: npm pack <balíček>@<verze>, nahradit soubory, otestovat.
+SHA-256:
+4ec3b7e87b1e41c3b11e62ff3a5a066bb8f35cc18a9f06ea97e03ed58952b782  ./supabase.js
+c6596eb7be8581c18be736c846fb9173b69eccf6ef94c5135893ec56bd92ba08  ./tesseract/LICENSE-core
+8f04aa0cc81e7bde33f80e92fa01a7a665f0b4884d098acf5de9c7104a11dfaa  ./tesseract/tesseract-core-lstm.wasm.js
+ce20eda9533cbed1e6c2b4276fbae1e0adc61b6754b5513084be601787b457cf  ./tesseract/tesseract-core-simd-lstm.wasm.js
+a8e29918d098b2b06e1012bdaeffb4aec0445c5d5654709023e0bd1f442a80e8  ./tesseract/tesseract.min.js
+aca1229639fc9907d86f96e825955a2b7c5716d17f3bc3acd71f9c7ab66181fc  ./tesseract/worker.min.js
+d7cc8f69dd70bdcf3ac00c9ae572bf2acb9f4132ba379c72df842e4db918652d  ./zxing.min.js

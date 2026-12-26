@@ -2853,7 +2853,7 @@
 .fv-mic.on{background:var(--accent); color:#14041f}
 .fv-mic:disabled{opacity:.6}
 </style>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="lib/supabase.js"></script>
 </head>
 <body data-sec="home">
 <div id="splash">
@@ -3192,7 +3192,7 @@
     <div class="home-bottom-controls">
     <button id="exitAppBtn" class="home-bottom-btn home-bottom-btn-exit" style="display:none;">🚪 Exit</button>
   </div>
-  <div style="text-align:center; font-family:'Space Mono',monospace; font-size:13px; color:var(--muted); opacity:0.7; padding:0 0 18px;">build V31q · 2026-12-21</div>
+  <div style="text-align:center; font-family:'Space Mono',monospace; font-size:13px; color:var(--muted); opacity:0.7; padding:0 0 18px;">build V31r · 2026-12-26</div>
 </div>
 
 <nav class="bottom-nav" id="bottomNav">
@@ -16635,8 +16635,8 @@ async function foodScanLabel(file){
   try{
     const canvas = await foodImageToCanvas(file, 1800);
     setP('Stahuji čtečku textu (jen poprvé)…', 0.05);
-    await foodLoadScript('https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js');
-    const worker = await Tesseract.createWorker('ces+eng', 1, {logger:m=>{ if(m && m.status) setP(m.status==='recognizing text' ? 'Čtu text…' : 'Stahuji jazykový balíček…', m.progress||0); }});
+    await foodLoadScript('lib/tesseract/tesseract.min.js');
+    const worker = await Tesseract.createWorker('ces+eng', 1, {workerPath:new URL('lib/tesseract/worker.min.js', location.href).href, corePath:new URL('lib/tesseract/', location.href).href, logger:m=>{ if(m && m.status) setP(m.status==='recognizing text' ? 'Čtu text…' : 'Stahuji jazykový balíček…', m.progress||0); }});
     let text = '';
     try{
       await worker.setParameters({tessedit_pageseg_mode:'6'});
@@ -16689,7 +16689,7 @@ function foodZxingReady(){
   if(window.ZXing) return Promise.resolve();
   const el = document.getElementById('zxingLib');
   if(el){ try{ (0,eval)(el.textContent); }catch(e){} if(window.ZXing) return Promise.resolve(); }
-  return foodLoadScript('https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js');
+  return foodLoadScript('lib/zxing.min.js');
 }
 function bcTick(){ return new Promise(r=>setTimeout(r,0)); }
 // jeden pokus o dekódování z šedotónového pole (zkusí obě binarizace)
