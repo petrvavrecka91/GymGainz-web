@@ -2,7 +2,7 @@
 <html lang="cs" class="splashing">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://oagwwlqqnsacfjzpcpdb.supabase.co https://*.openfoodfacts.org; media-src 'self' data: blob:; connect-src 'self' data: blob: https://oagwwlqqnsacfjzpcpdb.supabase.co wss://oagwwlqqnsacfjzpcpdb.supabase.co https://world.openfoodfacts.org https://generativelanguage.googleapis.com https://tessdata.projectnaptha.com; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-vUr4KtivSzyACN5qFwJ/ZdLDw6qORz6hFu8dutiJeL8=' 'sha256-v4qp+sfwkwAWmQ6k1nPkGil7TRM6SfaIaUutormL37A=' 'sha256-UnufGBsrmr4A8unKQJn9gcKDgBu0mhotoFdmFQ1bjbQ=' 'sha256-04g05dR87IPedoIeZ4S7knVd0wV3NQA4DsCD85GQhfo=' 'sha256-MhtPZXr7+LpJUY5qtMutB+qWfQtMaPccfe7QXtCcEYc=' 'unsafe-hashes' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://oagwwlqqnsacfjzpcpdb.supabase.co https://*.openfoodfacts.org; media-src 'self' data: blob:; connect-src 'self' data: blob: https://oagwwlqqnsacfjzpcpdb.supabase.co wss://oagwwlqqnsacfjzpcpdb.supabase.co https://world.openfoodfacts.org https://generativelanguage.googleapis.com https://tessdata.projectnaptha.com; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -3193,7 +3193,7 @@
     <div class="home-bottom-controls">
     <button id="exitAppBtn" class="home-bottom-btn home-bottom-btn-exit" style="display:none;">🚪 Exit</button>
   </div>
-  <div style="text-align:center; font-family:'Space Mono',monospace; font-size:13px; color:var(--muted); opacity:0.7; padding:0 0 18px;">build V31s · 2026-12-26</div>
+  <div style="text-align:center; font-family:'Space Mono',monospace; font-size:13px; color:var(--muted); opacity:0.7; padding:0 0 18px;">build V31t · 2026-12-26</div>
 </div>
 
 <nav class="bottom-nav" id="bottomNav">
@@ -6643,7 +6643,7 @@ function renderShop(){
     el.innerHTML = state.shopping.map((it,i)=>`
       <div class="shop-item ${it.done?'checked':''}">
         <input type="checkbox" data-si="${i}" ${it.done?'checked':''}>
-        <span>${it.name}</span>
+        <span>${homeEsc(it.name)}</span>
         <button class="rm" data-sr="${i}">✕</button>
       </div>`).join('');
     cnt.style.display = 'inline-block';
@@ -16438,7 +16438,7 @@ function openFoodForm(init){
   const inp = (k,l)=>`<label class="ff-lbl">${l}<input type="text" inputmode="decimal" data-ff="${k}" value="${v[k]!=null ? homeEsc(String(v[k]).replace('.',',')) : ''}" class="${init.missing && init.missing.includes(k) ? 'ff-miss' : ''}"></label>`;
   const ov = foodPanel(`
     <h4>${init.source==='label'?'📷 Z fotky tabulky':init.source==='barcode'?'📦 Z čárového kódu':init.source==='library'?'⭐ Z mých potravin':init.source==='db'?'🔎 Z databáze potravin':init.source==='off'?'🌐 Z Open Food Facts':init.source==='nutri'?'🇨🇿 Z NutriDatabáze':(init.source==='mv'||init.source==='dv'||init.source==='por'||init.source==='usda')?'📋 Z tabulek potravin':init.source==='google'?'🔍 Nalezeno přes Google':init.source==='ai'?'✨ Odhad od AI':'✍️ Zapsat jídlo'}</h4>
-    ${init.note ? `<div class="ff-note">${init.note}</div>` : ''}
+    ${init.note ? `<div class="ff-note">${homeEsc(init.note).replace(/&lt;br&gt;/g,'<br>')}</div>` : ''}
     <label class="ff-lbl">Název jídla<input type="text" id="ffName" maxlength="60" value="${homeEsc(init.name||'')}" placeholder="např. Tvaroh polotučný"></label>
     <div id="ffSug" class="ff-sug"></div>
     ${(init.source==='manual'||!init.source) ? '<div class="fs-more" style="margin:6px 0 2px;"><button id="ffSearchBtn">🔎 Hledat v databázi</button><button id="ffAiBtn">✨ Doplnit pomocí AI</button></div>' : ''}
